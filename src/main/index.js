@@ -1,20 +1,14 @@
 
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow } = require('electron');
 const { createWindow } = require('./window');
+const { registerIpcHandlers } = require('./ipc');
 
 if (process.env.NODE_ENV !== 'production') {
   require('electron-reload')(__dirname + '/../');
 }
 
-ipcMain.handle('app:get-info', () => ({
-  name: app.getName(),
-  version: app.getVersion(),
-  platform: process.platform
-}));
-
 app.whenReady().then(() => {
-  console.log('IPC handlers registered');
-
+  registerIpcHandlers();
   createWindow();
 
   app.on('activate', () => {

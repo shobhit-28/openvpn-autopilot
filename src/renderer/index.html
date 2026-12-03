@@ -1,11 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
-  >
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OpenVPN Autopilot</title>
   <link rel="stylesheet" href="./styles/main.css">
@@ -45,8 +43,8 @@
       <div class="sidebar-footer">
         <div class="footer-indicator"></div>
         <div>
-          <strong>System ready</strong>
-          <span>Automation engine not configured</span>
+          <strong>Provider configured</strong>
+          <span>OpenVPN Connect</span>
         </div>
       </div>
     </aside>
@@ -59,7 +57,7 @@
         </div>
         <div class="system-pill">
           <span class="system-dot"></span>
-          System online
+          Application running
         </div>
       </header>
 
@@ -75,47 +73,61 @@
       <section class="section-heading">
         <div>
           <h3>Connection overview</h3>
-          <p>Your current network and VPN status</p>
+          <p>Manage your OpenVPN connection</p>
         </div>
       </section>
 
       <section class="overview-grid">
-        <article class="panel status-panel">
+        <article class="panel vpn-panel">
           <div class="panel-top">
             <span class="panel-label">VPN CONNECTION</span>
-            <span class="status-badge neutral">Disconnected</span>
+            <span class="status-badge neutral" id="vpn-status-badge">Not verified</span>
           </div>
-          <div class="status-value">Not connected</div>
-          <p class="panel-description">No active VPN connection detected.</p>
+
+          <div class="status-value" id="vpn-status">Disconnected</div>
+          <p class="panel-description" id="vpn-message">Connect using your saved OpenVPN profile.</p>
+
+          <div class="connection-actions">
+            <button class="action-button connect-button" id="connect-button">Connect</button>
+            <button class="action-button disconnect-button" id="disconnect-button" disabled>Disconnect</button>
+          </div>
+
           <div class="panel-divider"></div>
+
           <div class="panel-meta">
             <span>Provider</span>
             <strong>OpenVPN Connect</strong>
           </div>
         </article>
 
-        <article class="panel">
+        <article class="panel profile-panel">
           <div class="panel-top">
-            <span class="panel-label">CURRENT WI-FI</span>
-            <span class="status-badge neutral">Awaiting detection</span>
+            <span class="panel-label">ACTIVE PROFILE</span>
+            <span class="status-badge neutral">Saved</span>
           </div>
-          <div class="status-value">Not detected</div>
-          <p class="panel-description">Your active Wi-Fi network will appear here.</p>
+
+          <div class="status-value profile-name" id="profile-name">Loading profile...</div>
+          <p class="panel-description">Selected OpenVPN connection profile.</p>
+
           <div class="panel-divider"></div>
+
           <div class="panel-meta">
-            <span>Automation rule</span>
-            <strong>Not configured</strong>
+            <span>Profile ID</span>
+            <strong id="profile-id">Loading...</strong>
           </div>
         </article>
 
         <article class="panel">
           <div class="panel-top">
             <span class="panel-label">AUTOMATION</span>
-            <span class="status-badge warning">Not configured</span>
+            <span class="status-badge neutral">Not configured</span>
           </div>
+
           <div class="status-value">Inactive</div>
-          <p class="panel-description">Configure Wi-Fi rules to enable automatic VPN switching.</p>
+          <p class="panel-description">Wi-Fi-based automatic VPN switching is not enabled yet.</p>
+
           <div class="panel-divider"></div>
+
           <div class="panel-meta">
             <span>Monitoring</span>
             <strong>Not started</strong>
@@ -125,39 +137,23 @@
 
       <section class="section-heading activity-heading">
         <div>
-          <h3>Getting started</h3>
-          <p>Set up your automatic VPN workflow</p>
+          <h3>Connection activity</h3>
+          <p>Recent actions performed by Autopilot</p>
         </div>
       </section>
 
-      <section class="setup-list">
-        <div class="setup-item">
-          <div class="setup-number">01</div>
-          <div class="setup-copy">
-            <strong>Connect your VPN provider</strong>
-            <span>Configure OpenVPN Connect and select a saved profile.</span>
+      <section class="activity-panel">
+        <div class="activity-item">
+          <div class="activity-icon">✓</div>
+          <div class="activity-copy">
+            <strong id="activity-title">Application initialized</strong>
+            <span id="activity-message">Waiting for your first VPN action.</span>
           </div>
-          <span class="setup-tag">Next step</span>
-        </div>
-
-        <div class="setup-item">
-          <div class="setup-number">02</div>
-          <div class="setup-copy">
-            <strong>Add your Wi-Fi rules</strong>
-            <span>Choose which VPN profile should be used on each network.</span>
-          </div>
-          <span class="setup-tag pending">Pending</span>
-        </div>
-
-        <div class="setup-item">
-          <div class="setup-number">03</div>
-          <div class="setup-copy">
-            <strong>Enable automation</strong>
-            <span>Let Autopilot monitor network changes and apply your rules.</span>
-          </div>
-          <span class="setup-tag pending">Pending</span>
+          <span class="activity-time" id="activity-time">Now</span>
         </div>
       </section>
+
+      <div class="feedback-message" id="feedback-message" role="status" aria-live="polite"></div>
 
       <footer class="app-footer">
         <span>OpenVPN Autopilot</span>

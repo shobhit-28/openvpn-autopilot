@@ -262,7 +262,7 @@ nav {
 }
 
 .panel {
-  min-height: 180px;
+  min-height: 220px;
   padding: 19px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -287,10 +287,21 @@ nav {
   background: #292116;
 }
 
+.status-badge.error {
+  color: #f3a2a2;
+  border-color: #633b43;
+  background: #2d191e;
+}
+
 .status-value {
   margin-top: 23px;
   font-size: 19px;
   font-weight: 600;
+}
+
+.profile-name {
+  overflow-wrap: anywhere;
+  font-size: 15px;
 }
 
 .panel-description {
@@ -299,6 +310,48 @@ nav {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.6;
+}
+
+.connection-actions {
+  display: flex;
+  gap: 9px;
+  margin: 14px 0;
+}
+
+.action-button {
+  flex: 1;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, opacity 150ms ease;
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.connect-button {
+  color: #171220;
+  background: #c4b5fd;
+}
+
+.connect-button:hover:not(:disabled) {
+  background: #d2c7ff;
+}
+
+.disconnect-button {
+  color: #f0a8ad;
+  border-color: #59343c;
+  background: #291a20;
+}
+
+.disconnect-button:hover:not(:disabled) {
+  background: #3b2229;
 }
 
 .panel-divider {
@@ -320,6 +373,9 @@ nav {
 }
 
 .panel-meta strong {
+  max-width: 65%;
+  overflow-wrap: anywhere;
+  text-align: right;
   font-weight: 500;
 }
 
@@ -327,66 +383,86 @@ nav {
   margin-top: 36px;
 }
 
-.setup-list {
+.activity-panel {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--panel);
 }
 
-.setup-item {
+.activity-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 17px 20px;
+  gap: 13px;
+  padding: 17px 19px;
 }
 
-.setup-item + .setup-item {
-  border-top: 1px solid var(--border);
-}
-
-.setup-number {
+.activity-icon {
   display: grid;
-  width: 33px;
-  height: 33px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   place-items: center;
   border: 1px solid #39314f;
   border-radius: 9px;
-  color: #b7a4ff;
+  color: #c4b5fd;
   background: #211b32;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
 }
 
-.setup-copy {
+.activity-copy {
   display: grid;
-  gap: 5px;
   flex: 1;
+  gap: 5px;
+  min-width: 0;
 }
 
-.setup-copy strong {
+.activity-copy strong {
   font-size: 11px;
-  font-weight: 600;
 }
 
-.setup-copy span {
+.activity-copy span {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 10px;
 }
 
-.setup-tag {
-  padding: 5px 9px;
-  color: #c5b6ff;
-  border-color: #39314f;
-  background: #211b32;
-  font-size: 9px;
+.activity-time {
+  color: #777e90;
+  font-size: 10px;
 }
 
-.setup-tag.pending {
-  color: #858b9b;
-  border-color: var(--border);
-  background: #171a22;
+.feedback-message {
+  display: none;
+  margin-top: 15px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.feedback-message.visible {
+  display: block;
+}
+
+.feedback-message.success {
+  color: #a8dfbd;
+  border-color: #294c3a;
+  background: #14251c;
+}
+
+.feedback-message.error {
+  color: #f3a2a2;
+  border-color: #633b43;
+  background: #2d191e;
+}
+
+.feedback-message.info {
+  color: #c4b5fd;
+  border-color: #39314f;
+  background: #211b32;
 }
 
 .app-footer {

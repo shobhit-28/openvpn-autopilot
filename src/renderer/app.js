@@ -1,6 +1,7 @@
 
 const elements = {
-  version: document.getElementById('app-version'),
+  appName: document.getElementById('app-name'),
+  appVersion: document.getElementById('app-version'),
   profileName: document.getElementById('profile-name'),
   profileId: document.getElementById('profile-id'),
   vpnStatus: document.getElementById('vpn-status'),
@@ -8,103 +9,202 @@ const elements = {
   vpnMessage: document.getElementById('vpn-message'),
   connectButton: document.getElementById('connect-button'),
   disconnectButton: document.getElementById('disconnect-button'),
-  feedback: document.getElementById('feedback-message'),
   activityTitle: document.getElementById('activity-title'),
   activityMessage: document.getElementById('activity-message'),
-  activityTime: document.getElementById('activity-time')
+  activityTime: document.getElementById('activity-time'),
+  feedback: document.getElementById('feedback')
 };
 
-let isBusy = false;
+const statusLabels = {
+  connected: 'Connected',
+  disconnected: 'Disconnected',
+  connecting: 'Connecting',
+  disconnecting: 'Disconnecting',
+  unknown: 'Awaiting verification'
+};
 
-function updateActivity(title, message) {
-  elements.activityTitle.textContent = title;
-  elements.activityMessage.textContent = message;
-  elements.activityTime.textContent = new Date().toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+let unsubscribeFromStatus = null;
+let operationInProgress = false;
 
 function showFeedback(message, type = 'info') {
+  if (!elements.feedback) {
+    return;
+  }
+
   elements.feedback.textContent = message;
-  elements.feedback.className = `feedback-message visible ${type}`;
+  elements.feedback.dataset.type = type;
+  elements.feedback.hidden = false;
 }
 
-function setBusy(busy) {
-  isBusy = busy;
-  elements.connectButton.disabled = busy;
-  elements.disconnectButton.disabled = busy;
-  elements.connectButton.textContent = busy ? 'Please wait...' : 'Connect';
-  elements.disconnectButton.textContent = busy ? 'Please wait...' : 'Disconnect';
+function setActivity(title, message) {
+  if (elements.activityTitle) {
+    elements.activityTitle.textContent = title;
+  }
+
+  if (elements.activityMessage) {
+    elements.activityMessage.textContent = message;
+  }
+
+  if (elements.activityTime) {
+    elements.activityTime.textContent = new Date().toLocaleTimeString();
+  }
 }
 
-function setCommandStatus(action, success, message) {
-  elements.vpnStatus.textContent = success
-    ? action === 'connect' ? 'Command accepted' : 'Disconnect requested'
-    : 'Command failed';
+function updateButtons(status) {
+  const busy = operationInProgress ||
+    status === 'connecting' ||
+    status === 'disconnecting';
 
-  elements.vpnStatusBadge.textContent = success
-    ? 'Awaiting verification'
-    : 'Error';
+  if (elements.connectButton) {
+    elements.connectButton.disabled = busy || status === 'connected';
+  }
 
-  elements.vpnStatusBadge.className = `status-badge ${success ? 'warning' : 'error'}`;
-  elements.vpnMessage.textContent = message;
+  if (elements.disconnectButton) {
+    elements.disconnectButton.disabled = busy || status === 'disconnected';
+  }
 }
 
-async function executeVPNAction(action) {
-  if (isBusy) return;
+function updateVPNStatus(state) {
+  if (!state) {
+    return;
+  }
 
-  setBusy(true);
-  elements.vpnStatus.textContent = action === 'connect' ? 'Connecting...' : 'Disconnecting...';
-  elements.vpnStatusBadge.textContent = 'In progress';
-  elements.vpnStatusBadge.className = 'status-badge warning';
-  elements.vpnMessage.textContent = 'Sending command to OpenVPN Connect...';
+  const status = state.status || 'unknown';
+  const label = statusLabels[status] || statusLabels.unknown;
+  const activeInterfaces = state.network?.activeInterfaces || [];
+
+  if (elements.vpnStatus) {
+    elements.vpnStatus.textContent = label;
+  }
+
+  if (elements.vpnStatusBadge) {
+    elements.vpnStatusBadge.textContent = label;
+    elements.vpnStatusBadge.dataset.status = status;
+  }
+
+  if (elements.vpnMessage) {
+    const interfaceMessage = activeInterfaces.length
+      ? ` Active tunnel interfaces: ${activeInterfaces.join(', ')}.`
+      : '';
+
+    elements.vpnMessage.textContent = `${state.message || ''}${interfaceMessage}`;
+  }
+
+  updateButtons(status);
+
+  if (state.updatedAt) {
+    setActivity('VPN status updated', state.message || label);
+
+    if (elements.activityTime) {
+      elements.activityTime.textContent = new Date(
+        state.updatedAt
+      ).toLocaleTimeString();
+    }
+  }
+}
+
+async function loadAppInfo() {
+  const info = await window.appApi.getAppInfo();
+
+  if (elements.appName) {
+    elements.appName.textContent = info.name;
+  }
+
+  if (elements.appVersion) {
+    elements.appVersion.textContent = `v${info.version}`;
+  }
+}
+
+async function loadProfile() {
+  const profile = await window.appApi.getVPNProfile();
+
+  if (elements.profileName) {
+    elements.profileName.textContent = profile.name;
+  }
+
+  if (elements.profileId) {
+    elements.profileId.textContent = profile.id;
+  }
+}
+
+async function loadVPNStatus() {
+  const state = await window.appApi.getVPNStatus();
+  updateVPNStatus(state);
+}
+
+async function runVPNAction(action) {
+  if (operationInProgress) {
+    return;
+  }
+
+  operationInProgress = true;
+  updateButtons(action === 'connect' ? 'connecting' : 'disconnecting');
+
+  if (elements.feedback) {
+    elements.feedback.hidden = true;
+  }
+
+  setActivity(
+    action === 'connect' ? 'Connecting VPN' : 'Disconnecting VPN',
+    'Waiting for macOS network verification'
+  );
 
   try {
     const result = action === 'connect'
       ? await window.appApi.connectVPN()
       : await window.appApi.disconnectVPN();
 
-    setCommandStatus(action, true, result.message);
-    showFeedback(result.message, 'success');
-    updateActivity(
-      action === 'connect' ? 'Connect command executed' : 'Disconnect command executed',
-      result.message
-    );
+    updateVPNStatus(result.state);
+
+    if (result.state.status === 'connected') {
+      showFeedback('VPN tunnel detected successfully.', 'success');
+    } else if (result.state.status === 'disconnected') {
+      showFeedback('VPN is disconnected.', 'success');
+    } else {
+      showFeedback(
+        'The command was accepted, but the VPN state could not be confirmed yet.',
+        'warning'
+      );
+    }
   } catch (error) {
-    setCommandStatus(action, false, error.message);
-    showFeedback(error.message, 'error');
-    updateActivity('VPN command failed', error.message);
-    console.error(`VPN ${action} failed:`, error);
+    showFeedback(error.message || 'Unable to execute VPN command.', 'error');
+    setActivity('VPN operation failed', error.message);
   } finally {
-    setBusy(false);
+    operationInProgress = false;
+    updateButtons(
+      elements.vpnStatusBadge?.dataset.status || 'unknown'
+    );
   }
+}
+
+function initializeEventListeners() {
+  elements.connectButton?.addEventListener('click', () => {
+    runVPNAction('connect');
+  });
+
+  elements.disconnectButton?.addEventListener('click', () => {
+    runVPNAction('disconnect');
+  });
+
+  unsubscribeFromStatus = window.appApi.onVPNStatusChanged(updateVPNStatus);
 }
 
 async function initializeApp() {
-  try {
-    const [appInfo, profile] = await Promise.all([
-      window.appApi.getAppInfo(),
-      window.appApi.getVPNProfile()
-    ]);
+  initializeEventListeners();
 
-    elements.version.textContent = `v${appInfo.version}`;
-    elements.profileName.textContent = profile.name;
-    elements.profileId.textContent = profile.id;
+  try {
+    await Promise.all([
+      loadAppInfo(),
+      loadProfile(),
+      loadVPNStatus()
+    ]);
   } catch (error) {
-    elements.profileName.textContent = 'Unable to load profile';
-    elements.profileId.textContent = 'Unavailable';
-    showFeedback(error.message, 'error');
-    console.error('App initialization failed:', error);
+    showFeedback(error.message || 'Unable to initialize the dashboard.', 'error');
   }
 }
 
-elements.connectButton.addEventListener('click', () => {
-  executeVPNAction('connect');
+window.addEventListener('beforeunload', () => {
+  unsubscribeFromStatus?.();
 });
 
-elements.disconnectButton.addEventListener('click', () => {
-  executeVPNAction('disconnect');
-});
-
-document.addEventListener('DOMContentLoaded', initializeApp);
+initializeApp();

@@ -1,0 +1,54 @@
+{
+  "name": "openvpn-autopilot",
+  "version": "1.0.0",
+  "description": "Automated VPN management for macOS",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node --test tests/**/*.test.js",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "pack": "electron-builder --dir"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shobhit-28/openvpn-autopilot.git"
+  },
+  "keywords": [
+    "electron",
+    "openvpn",
+    "wireguard",
+    "vpn",
+    "automation",
+    "macos"
+  ],
+  "author": "Shobhit Raj",
+  "license": "MIT",
+  "build": {
+    "appId": "com.shobhit.openvpnautopilot",
+    "productName": "OpenVPN Autopilot",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "config/**/*",
+      "resources/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities"
+    }
+  },
+  "dependencies": {
+    "electron": "^45.6.0"
+  },
+  "devDependencies": {
+    "electron-reload": "^2.0.0-alpha.1"
+  }
+}

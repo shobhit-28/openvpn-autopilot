@@ -1,5 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenVPN Autopilot</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
 <body>
-  <h1>Welcome to OpenVPN Autopilot, Hi</h1>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+          <h2>Autopilot</h2>
+          <span>VPN Manager</span>
+        </div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <nav>
+        <a class="nav-item active" href="#">
+          <span>◈</span>
+          Dashboard
+        </a>
+        <a class="nav-item" href="#">
+          <span>⌘</span>
+          Wi-Fi Rules
+        </a>
+        <a class="nav-item" href="#">
+          <span>◎</span>
+          VPN Profiles
+        </a>
+        <a class="nav-item" href="#">
+          <span>⚙</span>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-indicator"></div>
+        <div>
+          <strong>System ready</strong>
+          <span>Automation engine not configured</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">WORKSPACE / OVERVIEW</div>
+          <h1>Dashboard</h1>
+        </div>
+        <div class="system-pill">
+          <span class="system-dot"></span>
+          System online
+        </div>
+      </header>
+
+      <section class="welcome-section">
+        <div>
+          <div class="eyebrow">YOUR NETWORK, YOUR RULES</div>
+          <h2>VPN management, <span>on autopilot.</span></h2>
+          <p>Manage your VPN connections and automate them based on the Wi-Fi network you're connected to.</p>
+        </div>
+        <div class="welcome-symbol">⌁</div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <h3>Connection overview</h3>
+          <p>Your current network and VPN status</p>
+        </div>
+      </section>
+
+      <section class="overview-grid">
+        <article class="panel status-panel">
+          <div class="panel-top">
+            <span class="panel-label">VPN CONNECTION</span>
+            <span class="status-badge neutral">Disconnected</span>
+          </div>
+          <div class="status-value">Not connected</div>
+          <p class="panel-description">No active VPN connection detected.</p>
+          <div class="panel-divider"></div>
+          <div class="panel-meta">
+            <span>Provider</span>
+            <strong>OpenVPN Connect</strong>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-top">
+            <span class="panel-label">CURRENT WI-FI</span>
+            <span class="status-badge neutral">Awaiting detection</span>
+          </div>
+          <div class="status-value">Not detected</div>
+          <p class="panel-description">Your active Wi-Fi network will appear here.</p>
+          <div class="panel-divider"></div>
+          <div class="panel-meta">
+            <span>Automation rule</span>
+            <strong>Not configured</strong>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-top">
+            <span class="panel-label">AUTOMATION</span>
+            <span class="status-badge warning">Not configured</span>
+          </div>
+          <div class="status-value">Inactive</div>
+          <p class="panel-description">Configure Wi-Fi rules to enable automatic VPN switching.</p>
+          <div class="panel-divider"></div>
+          <div class="panel-meta">
+            <span>Monitoring</span>
+            <strong>Not started</strong>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-heading activity-heading">
+        <div>
+          <h3>Getting started</h3>
+          <p>Set up your automatic VPN workflow</p>
+        </div>
+      </section>
+
+      <section class="setup-list">
+        <div class="setup-item">
+          <div class="setup-number">01</div>
+          <div class="setup-copy">
+            <strong>Connect your VPN provider</strong>
+            <span>Configure OpenVPN Connect and select a saved profile.</span>
+          </div>
+          <span class="setup-tag">Next step</span>
+        </div>
+
+        <div class="setup-item">
+          <div class="setup-number">02</div>
+          <div class="setup-copy">
+            <strong>Add your Wi-Fi rules</strong>
+            <span>Choose which VPN profile should be used on each network.</span>
+          </div>
+          <span class="setup-tag pending">Pending</span>
+        </div>
+
+        <div class="setup-item">
+          <div class="setup-number">03</div>
+          <div class="setup-copy">
+            <strong>Enable automation</strong>
+            <span>Let Autopilot monitor network changes and apply your rules.</span>
+          </div>
+          <span class="setup-tag pending">Pending</span>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>OpenVPN Autopilot</span>
+        <span id="app-version">Loading version...</span>
+      </footer>
+    </main>
+  </div>
 
   <script src="./app.js"></script>
 </body>
+</html>

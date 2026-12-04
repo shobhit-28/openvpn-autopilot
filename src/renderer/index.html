@@ -26,7 +26,7 @@
           <span>◈</span>
           Dashboard
         </a>
-        <a class="nav-item" href="#">
+        <a class="nav-item" href="#networks-section">
           <span>⌘</span>
           Wi-Fi Rules
         </a>
@@ -159,22 +159,39 @@
           </div>
         </article>
 
-        <article class="panel">
+        <article class="panel automation-panel">
           <div class="panel-top">
             <span class="panel-label">AUTOMATION</span>
-            <span class="status-badge neutral">Not configured</span>
+            <span class="status-badge neutral" id="automation-status">Loading...</span>
           </div>
 
-          <div class="status-value">Inactive</div>
-          <p class="panel-description">Wi-Fi-based automatic VPN switching is not enabled yet.</p>
+          <div class="status-value" id="automation-title">Loading...</div>
+          <p class="panel-description" id="automation-message">Connects the VPN on the networks you choose.</p>
+
+          <div class="connection-actions">
+            <button type="button" class="action-button secondary-button" id="automation-toggle">Turn off</button>
+            <button type="button" class="action-button connect-button" id="automation-resume" hidden>Resume</button>
+          </div>
 
           <div class="panel-divider"></div>
 
           <div class="panel-meta">
-            <span>Monitoring</span>
-            <strong>Not started</strong>
+            <span>Last automatic action</span>
+            <strong id="automation-last-action">None yet</strong>
           </div>
         </article>
+      </section>
+
+      <section class="section-heading networks-heading" id="networks-section">
+        <div>
+          <h3>Wi-Fi rules</h3>
+          <p>Turn on auto-connect for the networks where the VPN should connect by itself. On other networks, a VPN that Autopilot connected is disconnected again.</p>
+        </div>
+      </section>
+
+      <section class="panel networks-panel">
+        <p class="networks-empty" id="networks-empty">No saved networks yet. Name your current network in the Current Wi-Fi card to add it here.</p>
+        <ul class="network-list" id="network-list"></ul>
       </section>
 
       <section class="section-heading activity-heading">

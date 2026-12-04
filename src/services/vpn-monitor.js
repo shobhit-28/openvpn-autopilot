@@ -53,6 +53,12 @@ class VPNMonitor extends EventEmitter {
     );
   }
 
+  /** Ends a pending connect/disconnect that failed before it started. */
+  cancelOperation(message) {
+    this.pendingOperation = null;
+    return this.setState('unknown', message || 'VPN operation failed');
+  }
+
   async refresh() {
     if (this.refreshing) {
       return this.state;

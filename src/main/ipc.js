@@ -12,6 +12,9 @@ const Settings = require('../services/settings');
 const PrivilegedHelper = require('../services/privileged-helper');
 const ExclusionManager = require('../services/exclusions');
 const { configureLogger } = require('../utils/logger');
+const { createTray } = require('./tray');
+const { showWindow } = require('./window');
+const loginItem = require('./login-item');
 
 const userData = app.getPath('userData');
 configureLogger(path.join(userData, 'logs'));
@@ -90,6 +93,9 @@ function registerIpcHandlers() {
   wifiMonitor.start();
   automation.start();
   exclusions.start().catch((error) => console.error('[exclusions] start failed:', error.message));
+
+  loginItem.enableOnFirstRun(settings);
+  createTray({ controller, vpnMonitor, wifiMonitor, automation, exclusions, showWindow });
 
   app.on('before-quit', () => {
     vpnMonitor.stop();

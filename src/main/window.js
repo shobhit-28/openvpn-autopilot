@@ -1,9 +1,15 @@
-const { BrowserWindow } = require('electron');
+const { BrowserWindow, app } = require('electron');
 const path = require('path');
 
 let mainWindow;
+let quitting = false;
 
-function createWindow() {
+// Closing the window only hides it: Autopilot keeps working from the menu bar.
+app.on('before-quit', () => {
+  quitting = true;
+});
+
+function createWindow({ show = true } = {}) {
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -25,8 +31,21 @@ function createWindow() {
   );
 
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (show) {
+      mainWindow.show();
+    }
   });
+
+  mainWindow.on('close', (event) => {
+    if (!quitting) {
+      event.preventDefault();
+      mainWindow.hide();
+    }
+  });
+
+  // No Dock icon while only the menu-bar icon is showing.
+  mainWindow.on('hide', () => app.dock?.hide());
+  mainWindow.on('show', () => app.dock?.show());
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -35,6 +54,18 @@ function createWindow() {
   return mainWindow;
 }
 
+/** Brings the window back, creating it again if needed. */
+function showWindow() {
+  if (!mainWindow) {
+    createWindow();
+    return;
+  }
+
+  mainWindow.show();
+  mainWindow.focus();
+}
+
 module.exports = {
-  createWindow
+  createWindow,
+  showWindow
 };

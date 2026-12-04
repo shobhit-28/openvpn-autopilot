@@ -4,12 +4,18 @@ const EventEmitter = require('events');
 // Re-reading profiles from OpenVPN Connect takes ~2s, so automatic refreshes
 // (e.g. when the window gains focus) are spaced out.
 const MIN_AUTO_REFRESH_INTERVAL = 30000;
+const MAX_NAME_LENGTH = 50;
 
 /**
  * Knows which VPN profiles exist in the VPN client and which one the user
  * selected. The selection is saved in settings.
  *
+ * Profiles can be given a name that only Autopilot shows (the VPN client has
+ * no way to rename them); it is saved in settings as vpn.names[profileId].
+ *
  * State: { profiles, selectedId, selected, missing, loading, error, updatedAt }
+ *  - profiles: [{ id, name, originalName, host }]; name is the Autopilot name
+ *    if one is set, else the client's name (originalName).
  *  - missing: the saved profile no longer exists in the VPN client.
  */
 class ProfileManager extends EventEmitter {
@@ -25,9 +31,9 @@ class ProfileManager extends EventEmitter {
     this.settings = settings;
     this.lastRefreshAt = 0;
     this.pendingRefresh = null;
+    this.clientProfiles = []; // as the VPN client lists them
 
     this.state = this.buildState({
-      profiles: [],
       loading: true,
       error: null
     });
@@ -57,8 +63,14 @@ class ProfileManager extends EventEmitter {
     throw new Error('Choose a VPN profile first.');
   }
 
-  buildState({ profiles, loading, error }) {
-    const selectedId = this.settings.get('vpn').profileId || null;
+  buildState({ loading, error }) {
+    const { profileId, names = {} } = this.settings.get('vpn');
+    const selectedId = profileId || null;
+    const profiles = this.clientProfiles.map((profile) => ({
+      ...profile,
+      name: names[profile.id] || profile.name,
+      originalName: profile.name
+    }));
     const selected = profiles.find((profile) => profile.id === selectedId) || null;
 
     return {
@@ -75,7 +87,6 @@ class ProfileManager extends EventEmitter {
 
   setState(values) {
     this.state = this.buildState({
-      profiles: this.state?.profiles || [],
       loading: false,
       error: null,
       ...values
@@ -124,7 +135,8 @@ class ProfileManager extends EventEmitter {
         this.settings.update('vpn', { profileId: profiles[0].id });
       }
 
-      return this.setState({ profiles });
+      this.clientProfiles = profiles;
+      return this.setState({});
     } catch (error) {
       return this.setState({ error: error.message || 'Unable to read VPN profiles.' });
     }
@@ -139,7 +151,32 @@ class ProfileManager extends EventEmitter {
 
     this.settings.update('vpn', { profileId: profile.id });
 
-    return this.setState({ profiles: this.state.profiles });
+    return this.setState({});
+  }
+
+  /** Sets the name Autopilot shows for a profile; an empty name restores the original. */
+  rename(profileId, name) {
+    if (!this.clientProfiles.some((profile) => profile.id === profileId)) {
+      throw new Error('That VPN profile was not found. Refresh the list and try again.');
+    }
+
+    const clean = String(name ?? '').trim().replace(/\s+/g, ' ');
+
+    if (clean.length > MAX_NAME_LENGTH) {
+      throw new Error(`Use at most ${MAX_NAME_LENGTH} characters.`);
+    }
+
+    const names = { ...this.settings.get('vpn').names };
+
+    if (clean) {
+      names[profileId] = clean;
+    } else {
+      delete names[profileId];
+    }
+
+    this.settings.update('vpn', { names });
+
+    return this.setState({});
   }
 }
 

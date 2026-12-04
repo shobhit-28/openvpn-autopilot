@@ -1,6 +1,7 @@
 
+const fs = require('fs');
 const path = require('path');
-const { ipcMain, app, BrowserWindow } = require('electron');
+const { ipcMain, app, BrowserWindow, shell } = require('electron');
 const OpenVPNProvider = require('../providers/openvpn');
 const VPNController = require('../core/controller');
 const VPNMonitor = require('../services/vpn-monitor');
@@ -11,12 +12,13 @@ const Automation = require('../services/automation');
 const Settings = require('../services/settings');
 const PrivilegedHelper = require('../services/privileged-helper');
 const ExclusionManager = require('../services/exclusions');
-const { configureLogger } = require('../utils/logger');
+const { configureLogger, getLogFile } = require('../utils/logger');
 const { createTray } = require('./tray');
 const { showWindow } = require('./window');
 const loginItem = require('./login-item');
 
 const userData = app.getPath('userData');
+const LOG_VIEW_LINES = 500;
 configureLogger(path.join(userData, 'logs'));
 const settings = new Settings(path.join(userData, 'settings.json'));
 const openVPN = new OpenVPNProvider({
@@ -105,6 +107,7 @@ function registerIpcHandlers() {
   // Remove exclusion routes and resolver files before the app exits, so
   // excluded sites keep working (through the VPN) while Autopilot is closed.
   let cleanedUp = false;
+  let resetRequested = false;
   app.on('will-quit', (event) => {
     if (cleanedUp) {
       return;
@@ -116,8 +119,17 @@ function registerIpcHandlers() {
     const timeout = new Promise((resolve) => setTimeout(resolve, 5000));
     Promise.race([exclusions.shutdown(), timeout])
       .catch(() => {})
-      // Quit handlers already ran; app.quit() would be ignored here.
-      .finally(() => app.exit(0));
+      .finally(() => {
+        // Reset: forget everything once nothing else will write these files.
+        if (resetRequested) {
+          ['settings.json', 'networks.json', 'exclusions.json'].forEach((file) => {
+            fs.rmSync(path.join(userData, file), { force: true });
+          });
+        }
+
+        // Quit handlers already ran; app.quit() would be ignored here.
+        app.exit(0);
+      });
   });
 
   ipcMain.handle('app:get-info', () => ({
@@ -126,10 +138,17 @@ function registerIpcHandlers() {
     platform: process.platform
   }));
 
+  // Whether OpenVPN Connect is installed, for the sidebar and status chip.
+  ipcMain.handle('provider:get-status', async () => ({
+    name: openVPN.name,
+    available: await openVPN.isAvailable()
+  }));
+
   // Profiles
   ipcMain.handle('profiles:get', () => profileManager.getState());
   ipcMain.handle('profiles:refresh', () => profileManager.refresh());
   ipcMain.handle('profiles:select', (_, profileId) => profileManager.select(profileId));
+  ipcMain.handle('profiles:rename', (_, profileId, name) => profileManager.rename(String(profileId ?? ''), String(name ?? '')));
 
   // Status
   ipcMain.handle('vpn:get-status', () => vpnMonitor.refresh());
@@ -175,6 +194,57 @@ function registerIpcHandlers() {
   ipcMain.handle('exclusions:remove', (_, domain) => exclusions.removeCustom(String(domain ?? '')));
   ipcMain.handle('exclusions:install', () => exclusions.installHelper());
   ipcMain.handle('exclusions:uninstall', () => exclusions.uninstallHelper());
+
+  // Settings page
+  const preferences = () => ({
+    openAtLogin: loginItem.isEnabled(),
+    openAtLoginSupported: loginItem.supported()
+  });
+
+  ipcMain.handle('app:get-preferences', preferences);
+  ipcMain.handle('app:set-open-at-login', (_, enabled) => {
+    loginItem.setEnabled(enabled === true);
+    return preferences();
+  });
+  ipcMain.handle('app:show-log', () => shell.showItemInFolder(getLogFile()));
+  // The latest entries of the same file, for the viewer on the Settings page.
+  ipcMain.handle('app:read-log', async () => {
+    let text = '';
+
+    try {
+      text = await fs.promises.readFile(getLogFile(), 'utf8');
+    } catch {
+      return []; // Nothing logged yet.
+    }
+
+    return text.trim().split('\n').slice(-LOG_VIEW_LINES).flatMap((line) => {
+      try {
+        return [JSON.parse(line)];
+      } catch {
+        return [];
+      }
+    });
+  });
+  ipcMain.handle('app:reset', () => {
+    resetRequested = true;
+    app.relaunch();
+    app.quit();
+  });
+
+  const openVPNSettings = async () => {
+    const values = await openVPN.getSettings();
+    return {
+      connectOnLaunch: values['connect-on-launch'] === true,
+      disconnectConfirmation: values['disconnect-confirmation'] === true
+    };
+  };
+
+  ipcMain.handle('openvpn:get-settings', openVPNSettings);
+  ipcMain.handle('openvpn:apply-recommended', async () => {
+    await openVPN.setSetting('connect-on-launch', false);
+    await openVPN.setSetting('disconnect-confirmation', false);
+    return openVPNSettings();
+  });
 
   // Manual VPN control
   ipcMain.handle('vpn:connect', () => controller.connect({ origin: 'user' }));

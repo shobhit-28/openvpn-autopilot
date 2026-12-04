@@ -35,7 +35,7 @@ class WiFiMonitor extends EventEmitter {
     this.registry = options.registry || null;
     this.pollInterval = options.pollInterval || 5000;
     this.timer = null;
-    this.refreshing = false;
+    this.refreshing = null;
     this.wifiInterface = undefined;
     this.lastNetworkKey = undefined;
 
@@ -179,13 +179,18 @@ class WiFiMonitor extends EventEmitter {
   // Polling
   // ---------------------------------------------------------------------------
 
-  async refresh() {
-    if (this.refreshing) {
-      return this.state;
+  /** Checks the Wi-Fi now; a caller during a check gets that check's result, not the old state. */
+  refresh() {
+    if (!this.refreshing) {
+      this.refreshing = this.check().finally(() => {
+        this.refreshing = null;
+      });
     }
 
-    this.refreshing = true;
+    return this.refreshing;
+  }
 
+  async check() {
     try {
       const networkInterface = await this.getWiFiInterface();
 
@@ -221,8 +226,6 @@ class WiFiMonitor extends EventEmitter {
         status: 'unknown',
         message: error.message || 'Unable to read Wi-Fi status'
       });
-    } finally {
-      this.refreshing = false;
     }
   }
 

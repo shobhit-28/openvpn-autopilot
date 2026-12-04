@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
@@ -22,220 +22,422 @@
       <div class="nav-label">WORKSPACE</div>
 
       <nav>
-        <a class="nav-item active" href="#">
+        <button type="button" class="nav-item active" data-goto="dashboard">
           <span>◈</span>
           Dashboard
-        </a>
-        <a class="nav-item" href="#networks-section">
+        </button>
+        <button type="button" class="nav-item" data-goto="networks">
           <span>⌘</span>
           Wi-Fi Rules
-        </a>
-        <a class="nav-item" href="#exclusions-section">
+        </button>
+        <button type="button" class="nav-item" data-goto="exclusions">
           <span>⇄</span>
           Excluded Sites
-        </a>
-        <a class="nav-item" href="#">
+        </button>
+        <button type="button" class="nav-item" data-goto="profiles">
           <span>◎</span>
           VPN Profiles
-        </a>
-        <a class="nav-item" href="#">
+        </button>
+        <button type="button" class="nav-item" data-goto="settings">
           <span>⚙</span>
           Settings
-        </a>
+        </button>
       </nav>
 
-      <div class="sidebar-footer">
+      <div class="sidebar-footer" id="provider-footer">
         <div class="footer-indicator"></div>
         <div>
-          <strong>Provider configured</strong>
-          <span>OpenVPN Connect</span>
+          <strong id="provider-name">OpenVPN Connect</strong>
+          <span id="provider-status">Checking...</span>
         </div>
       </div>
     </aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
       <header class="topbar">
         <div>
-          <div class="eyebrow">WORKSPACE / OVERVIEW</div>
-          <h1>Dashboard</h1>
+          <div class="eyebrow" id="page-eyebrow">WORKSPACE / OVERVIEW</div>
+          <h1 id="page-title">Dashboard</h1>
         </div>
-        <div class="system-pill">
+        <div class="system-pill" id="system-status" role="status">
           <span class="system-dot"></span>
-          Application running
+          <span id="system-status-text">Checking...</span>
         </div>
       </header>
 
-      <section class="welcome-section">
-        <div>
-          <div class="eyebrow">YOUR NETWORK, YOUR RULES</div>
-          <h2>VPN management, <span>on autopilot.</span></h2>
-          <p>Manage your VPN connections and automate them based on the Wi-Fi network you're connected to.</p>
-        </div>
-        <div class="welcome-symbol">⌁</div>
-      </section>
-
-      <section class="section-heading">
-        <div>
-          <h3>Connection overview</h3>
-          <p>Manage your VPN connections and network</p>
-        </div>
-      </section>
-
-      <section class="overview-grid">
-        <article class="panel vpn-panel">
-          <div class="panel-top">
-            <span class="panel-label">VPN CONNECTION</span>
-            <span class="status-badge neutral" id="vpn-status-badge">Not verified</span>
-          </div>
-
-          <div class="status-value" id="vpn-status">Disconnected</div>
-          <p class="panel-description" id="vpn-message">Connect using your saved OpenVPN profile.</p>
-
-          <div class="connection-actions">
-            <button class="action-button connect-button" id="connect-button">Connect</button>
-            <button class="action-button disconnect-button" id="disconnect-button" disabled>Disconnect</button>
-          </div>
-
-          <div class="panel-divider"></div>
-
-          <div class="panel-meta">
-            <span>Provider</span>
-            <strong>OpenVPN Connect</strong>
-          </div>
-        </article>
-
-        <article class="panel profile-panel">
-          <div class="panel-top">
-            <span class="panel-label">VPN PROFILE</span>
-            <span class="status-badge neutral" id="profile-status">Loading...</span>
-          </div>
-
-          <div class="status-value profile-name" id="profile-name">Loading profiles...</div>
-          <p class="panel-description" id="profile-message">Profiles are read from OpenVPN Connect.</p>
-
-          <div class="profile-picker">
-            <select class="text-input select-input" id="profile-select" aria-label="VPN profile" disabled>
-              <option>Loading...</option>
-            </select>
-            <button type="button" class="action-button secondary-button" id="profile-refresh">Refresh</button>
-          </div>
-
-          <div class="panel-divider"></div>
-
-          <div class="panel-meta">
-            <span>Server</span>
-            <strong id="profile-host">-</strong>
-          </div>
-
-          <div class="panel-meta">
-            <span>Profile ID</span>
-            <strong id="profile-id">-</strong>
-          </div>
-        </article>
-
-        <article class="panel wifi-panel">
-          <div class="panel-top">
-            <span class="panel-label">CURRENT WI-FI</span>
-            <span class="status-badge neutral" id="wifi-status">Checking...</span>
-          </div>
-
-          <div class="status-value wifi-name" id="current-wifi">Checking network...</div>
-          <p class="panel-description" id="wifi-message">Currently connected wireless network.</p>
-
-          <form class="network-name-form" id="network-name-form" hidden>
-            <input class="text-input" id="network-name-input" type="text" maxlength="50" placeholder="Name this network, e.g. Office" autocomplete="off" spellcheck="false">
-            <button type="submit" class="action-button connect-button" id="network-name-save">Save</button>
-            <button type="button" class="action-button disconnect-button" id="network-name-cancel" hidden>Cancel</button>
-          </form>
-
-          <button type="button" class="link-button" id="network-rename-button" hidden>Rename this network</button>
-
-          <div class="panel-divider"></div>
-
-          <div class="panel-meta">
-            <span>Interface</span>
-            <strong id="wifi-interface">Detecting...</strong>
-          </div>
-
-          <div class="panel-meta">
-            <span>Router</span>
-            <strong id="wifi-router">Detecting...</strong>
-          </div>
-        </article>
-
-        <article class="panel automation-panel">
-          <div class="panel-top">
-            <span class="panel-label">AUTOMATION</span>
-            <span class="status-badge neutral" id="automation-status">Loading...</span>
-          </div>
-
-          <div class="status-value" id="automation-title">Loading...</div>
-          <p class="panel-description" id="automation-message">Connects the VPN on the networks you choose.</p>
-
-          <div class="connection-actions">
-            <button type="button" class="action-button secondary-button" id="automation-toggle">Turn off</button>
-            <button type="button" class="action-button connect-button" id="automation-resume" hidden>Resume</button>
-          </div>
-
-          <div class="panel-divider"></div>
-
-          <div class="panel-meta">
-            <span>Last automatic action</span>
-            <strong id="automation-last-action">None yet</strong>
-          </div>
-        </article>
-      </section>
-
-      <section class="section-heading networks-heading" id="networks-section">
-        <div>
-          <h3>Wi-Fi rules</h3>
-          <p>Turn on auto-connect for the networks where the VPN should connect by itself. On other networks, the VPN is disconnected. If you connect it again yourself, Autopilot leaves it on until you change networks.</p>
-        </div>
-      </section>
-
-      <section class="panel networks-panel">
-        <p class="networks-empty" id="networks-empty">No saved networks yet. Name your current network in the Current Wi-Fi card to add it here.</p>
-        <ul class="network-list" id="network-list"></ul>
-      </section>
-
-      <section class="section-heading" id="exclusions-section">
-        <div>
-          <h3>Excluded sites</h3>
-          <p>These sites skip the VPN and use your normal internet connection. Subdomains are included.</p>
-        </div>
-      </section>
-
-      <section class="panel exclusions-panel">
-        <div class="exclusions-top">
-          <div class="exclusions-summary">
-            <span class="status-badge neutral" id="exclusions-status">Checking...</span>
-            <p id="exclusions-message">Checking setup...</p>
-          </div>
-          <button type="button" class="action-button connect-button" id="exclusions-setup" hidden>Set up</button>
-          <label class="toggle" id="exclusions-toggle-label" hidden>
-            <input type="checkbox" id="exclusions-enabled" aria-label="Exclude sites from the VPN">
-            <span class="toggle-track"></span>
-            <span>Exclusions on</span>
-          </label>
-        </div>
-
-        <div class="exclusions-body" id="exclusions-body">
-          <h4>Services</h4>
-          <ul class="preset-list" id="preset-list"></ul>
-
-          <h4>Your websites</h4>
-          <form class="network-name-form" id="custom-domain-form">
-            <input class="text-input" id="custom-domain-input" type="text" maxlength="300" placeholder="Website to exclude, e.g. example.com" autocomplete="off" spellcheck="false">
-            <button type="submit" class="action-button connect-button" id="custom-domain-add">Add</button>
-          </form>
-          <ul class="domain-list" id="custom-domain-list"></ul>
-          <p class="networks-empty" id="custom-domain-empty">No websites added.</p>
-
-          <button type="button" class="link-button danger-link" id="exclusions-uninstall" hidden>Remove system helper</button>
-        </div>
-      </section>
-
       <div class="feedback-message" id="feedback" role="status" aria-live="polite" hidden></div>
+
+      <!-- Dashboard ---------------------------------------------------------->
+      <div class="page" data-page="dashboard">
+        <section class="welcome-section">
+          <div>
+            <div class="eyebrow">YOUR NETWORK, YOUR RULES</div>
+            <h2>VPN management, <span>on autopilot.</span></h2>
+            <p>Manage your VPN connections and automate them based on the Wi-Fi network you're connected to.</p>
+          </div>
+          <div class="welcome-symbol">⌁</div>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h3>Connection overview</h3>
+            <p>What Autopilot is doing right now</p>
+          </div>
+        </section>
+
+        <section class="overview-grid">
+          <article class="panel vpn-panel">
+            <div class="panel-top">
+              <span class="panel-label">VPN CONNECTION</span>
+              <span class="status-badge neutral" id="vpn-status-badge">Not verified</span>
+            </div>
+
+            <div class="status-value" id="vpn-status">Disconnected</div>
+            <p class="panel-description" id="vpn-message">Connect using your saved OpenVPN profile.</p>
+
+            <div class="connection-actions">
+              <button class="action-button connect-button" id="connect-button">Connect</button>
+              <button class="action-button disconnect-button" id="disconnect-button" disabled>Disconnect</button>
+            </div>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-meta">
+              <span>Profile</span>
+              <strong><button type="button" class="link-button inline-link" id="dashboard-profile" data-goto="profiles">-</button></strong>
+            </div>
+          </article>
+
+          <article class="panel wifi-panel">
+            <div class="panel-top">
+              <span class="panel-label">CURRENT WI-FI</span>
+              <span class="status-badge neutral" id="wifi-status">Checking...</span>
+            </div>
+
+            <div class="status-value wifi-name" id="current-wifi">Checking network...</div>
+            <p class="panel-description" id="wifi-message">Currently connected wireless network.</p>
+
+            <form class="network-name-form" id="network-name-form" hidden>
+              <input class="text-input" id="network-name-input" type="text" maxlength="50" placeholder="Name this network, e.g. Office" autocomplete="off" spellcheck="false">
+              <button type="submit" class="action-button connect-button" id="network-name-save">Save</button>
+              <button type="button" class="action-button disconnect-button" id="network-name-cancel" hidden>Cancel</button>
+            </form>
+
+            <button type="button" class="link-button" id="network-rename-button" hidden>Rename this network</button>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-meta">
+              <span>Interface</span>
+              <strong id="wifi-interface">Detecting...</strong>
+            </div>
+
+            <div class="panel-meta">
+              <span>Router</span>
+              <strong id="wifi-router">Detecting...</strong>
+            </div>
+
+            <div class="panel-meta">
+              <span>Saved networks</span>
+              <strong><button type="button" class="link-button inline-link" id="dashboard-networks" data-goto="networks">Manage networks</button></strong>
+            </div>
+          </article>
+
+          <article class="panel automation-panel summary-panel">
+            <div class="panel-top">
+              <span class="panel-label">AUTOMATION</span>
+              <span class="status-badge neutral" id="automation-status">Loading...</span>
+            </div>
+
+            <div class="status-value" id="automation-title">Loading...</div>
+            <p class="panel-description" id="automation-message">Connects the VPN on the networks you choose.</p>
+
+            <div class="connection-actions">
+              <button type="button" class="action-button secondary-button" id="automation-toggle">Turn off</button>
+              <button type="button" class="action-button connect-button" id="automation-resume" hidden>Resume</button>
+            </div>
+          </article>
+
+          <article class="panel summary-panel">
+            <div class="panel-top">
+              <span class="panel-label">EXCLUDED SITES</span>
+              <span class="status-badge neutral" id="dashboard-exclusions-status">Checking...</span>
+            </div>
+
+            <div class="status-value" id="dashboard-exclusions-title">Checking...</div>
+            <p class="panel-description" id="dashboard-exclusions-message">Sites that skip the VPN.</p>
+
+            <div class="connection-actions">
+              <button type="button" class="action-button secondary-button" data-goto="exclusions">Manage excluded sites</button>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- Wi-Fi rules -------------------------------------------------------->
+      <div class="page" data-page="networks" hidden>
+        <p class="page-intro">Tell Autopilot which Wi-Fi networks need the VPN. When you join one of them, the VPN connects by itself. When you join any other network, it is disconnected, so you never have to think about it.</p>
+
+        <section class="explainer-grid">
+          <article class="explainer">
+            <h4>Auto-connect on</h4>
+            <p>Joining this network connects the VPN, using the profile you pick for it (or your default profile).</p>
+          </article>
+          <article class="explainer">
+            <h4>Auto-connect off</h4>
+            <p>Joining this network disconnects the VPN. Networks you never named behave the same way.</p>
+          </article>
+          <article class="explainer">
+            <h4>You stay in control</h4>
+            <p>If you connect or disconnect the VPN yourself, Autopilot pauses and leaves it alone until you change networks or click Resume.</p>
+          </article>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h3>Your networks</h3>
+            <p>Name the network you are on to add it, with a name you will recognise such as Office or Home. Switch auto-connect on where you need the VPN. Forget removes a network's name and rule.</p>
+          </div>
+        </section>
+
+        <section class="panel networks-panel">
+          <p class="networks-empty" id="networks-empty">No saved networks yet. Connect to a Wi-Fi network to name it here.</p>
+          <ul class="network-list" id="network-list"></ul>
+        </section>
+
+        <ul class="notes">
+          <li><strong>Why a router address and not the Wi-Fi name?</strong> macOS only shows Wi-Fi names to apps with an Apple certificate, so Autopilot recognises each network by its router's hardware address instead. That is why you name networks yourself.</li>
+          <li><strong>Which profile is used?</strong> "Default" means the default profile chosen on the VPN Profiles page.</li>
+        </ul>
+      </div>
+
+      <!-- Excluded sites ----------------------------------------------------->
+      <div class="page" data-page="exclusions" hidden>
+        <p class="page-intro">Choose sites that should skip the VPN and use your normal internet connection, while everything else stays on the VPN. This is called split tunnelling. It helps with streaming services that block VPNs, and with sites that are faster without one.</p>
+
+        <section class="explainer-grid">
+          <article class="explainer">
+            <h4>What it does</h4>
+            <p>Traffic to the sites you switch on goes straight out through your Wi-Fi. Everything else, including work systems, still goes through the VPN.</p>
+          </article>
+          <article class="explainer">
+            <h4>How it works</h4>
+            <p>A one-time setup installs a small system helper (macOS asks for your password once). Autopilot then sends these sites around the VPN as they are looked up. Subdomains are included.</p>
+          </article>
+          <article class="explainer">
+            <h4>Good to know</h4>
+            <p>It only works while Autopilot is running; after you quit, these sites go through the VPN again. Browser tabs that were already open can take up to a minute to follow.</p>
+          </article>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h3>Your excluded sites</h3>
+            <p>Each site you switch on is checked: "Active" means it really goes around the VPN.</p>
+          </div>
+        </section>
+
+        <section class="panel exclusions-panel">
+          <div class="exclusions-top">
+            <div class="exclusions-summary">
+              <span class="status-badge neutral" id="exclusions-status">Checking...</span>
+              <p id="exclusions-message">Checking setup...</p>
+            </div>
+            <button type="button" class="action-button connect-button" id="exclusions-setup" hidden>Set up</button>
+            <label class="toggle" id="exclusions-toggle-label" hidden>
+              <input type="checkbox" id="exclusions-enabled" aria-label="Exclude sites from the VPN">
+              <span class="toggle-track"></span>
+              <span>Exclusions on</span>
+            </label>
+          </div>
+
+          <div class="exclusions-body" id="exclusions-body">
+            <h4>Services</h4>
+            <ul class="preset-list" id="preset-list"></ul>
+
+            <h4>Your websites</h4>
+            <form class="network-name-form" id="custom-domain-form">
+              <input class="text-input" id="custom-domain-input" type="text" maxlength="300" placeholder="Website to exclude, e.g. example.com" autocomplete="off" spellcheck="false">
+              <button type="submit" class="action-button connect-button" id="custom-domain-add">Add</button>
+            </form>
+            <ul class="domain-list" id="custom-domain-list"></ul>
+            <p class="networks-empty" id="custom-domain-empty">No websites added.</p>
+          </div>
+        </section>
+
+        <ul class="notes">
+          <li><strong>Never exclude sites you need the VPN for</strong>, such as your company's git server or internal tools. They would stop working.</li>
+          <li><strong>Excluded traffic is not hidden.</strong> The Wi-Fi network you are on can see which excluded sites you visit, just as it could without a VPN.</li>
+        </ul>
+      </div>
+
+      <!-- VPN profiles ------------------------------------------------------->
+      <div class="page" data-page="profiles" hidden>
+        <p class="page-intro">Profiles come from OpenVPN Connect. The default profile is the one Autopilot connects with, unless a Wi-Fi rule picks another. You can give profiles names that are easier to recognise; they are only shown in Autopilot.</p>
+
+        <section class="overview-grid single">
+          <article class="panel profile-panel">
+            <div class="panel-top">
+              <span class="panel-label">DEFAULT PROFILE</span>
+              <span class="status-badge neutral" id="profile-status">Loading...</span>
+            </div>
+
+            <div class="status-value profile-name" id="profile-name">Loading profiles...</div>
+            <p class="panel-description" id="profile-message">Profiles are read from OpenVPN Connect.</p>
+
+            <div class="profile-picker">
+              <select class="text-input select-input" id="profile-select" aria-label="VPN profile" disabled>
+                <option>Loading...</option>
+              </select>
+              <button type="button" class="action-button secondary-button" id="profile-refresh">Refresh</button>
+            </div>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-meta">
+              <span>Server</span>
+              <strong id="profile-host">-</strong>
+            </div>
+
+            <div class="panel-meta">
+              <span>Profile ID</span>
+              <strong id="profile-id">-</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="section-heading">
+          <div>
+            <h3>All profiles</h3>
+            <p>Renaming here does not change OpenVPN Connect.</p>
+          </div>
+        </section>
+
+        <section class="panel networks-panel">
+          <p class="networks-empty" id="profiles-empty" hidden>No profiles found. Import a profile in OpenVPN Connect, then click Refresh.</p>
+          <ul class="network-list" id="profile-list"></ul>
+        </section>
+
+        <ul class="notes">
+          <li><strong>Adding or removing a profile</strong> is done in OpenVPN Connect. Click Refresh afterwards and Autopilot picks it up.</li>
+        </ul>
+      </div>
+
+      <!-- Settings ----------------------------------------------------------->
+      <div class="page" data-page="settings" hidden>
+        <section class="settings-section">
+          <h3>Appearance</h3>
+          <p>Choose how Autopilot looks.</p>
+          <div class="theme-grid" id="theme-options">
+            <label class="theme-option">
+              <input type="radio" name="theme" value="system">
+              <span class="theme-swatch swatch-system"></span>
+              <span>Match macOS</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="midnight">
+              <span class="theme-swatch swatch-midnight"></span>
+              <span>Midnight</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="daylight">
+              <span class="theme-swatch swatch-daylight"></span>
+              <span>Daylight</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="ocean">
+              <span class="theme-swatch swatch-ocean"></span>
+              <span>Ocean</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="forest">
+              <span class="theme-swatch swatch-forest"></span>
+              <span>Forest</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="graphite">
+              <span class="theme-swatch swatch-graphite"></span>
+              <span>Graphite</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Startup</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Open at login</strong>
+              <span id="open-at-login-note">Start Autopilot in the menu bar when you log in, so your rules always apply.</span>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="open-at-login" aria-label="Open Autopilot at login">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>OpenVPN Connect</h3>
+          <p>Two OpenVPN Connect settings can get in the way of Autopilot. Changing them does not affect how the VPN itself works.</p>
+          <div class="setting-row">
+            <div>
+              <strong>Don't connect when OpenVPN Connect opens</strong>
+              <span>Otherwise it connects by itself on any network, against your Wi-Fi rules.</span>
+            </div>
+            <span class="setting-state" id="ovpn-connect-on-launch">Checking...</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>Don't ask before disconnecting</strong>
+              <span>Otherwise a confirmation can block Autopilot's automatic disconnects.</span>
+            </div>
+            <span class="setting-state" id="ovpn-disconnect-confirmation">Checking...</span>
+          </div>
+          <button type="button" class="action-button connect-button fit-button" id="ovpn-apply" hidden>Apply recommended settings</button>
+        </section>
+
+        <section class="settings-section">
+          <h3>Troubleshooting</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Log file</strong>
+              <span>What Autopilot did and why. Useful when something did not happen as expected.</span>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="action-button secondary-button fit-button" id="view-log" aria-expanded="false" aria-controls="log-viewer">View log</button>
+              <button type="button" class="action-button secondary-button fit-button" id="show-log">Show in Finder</button>
+            </div>
+          </div>
+          <div class="log-viewer" id="log-viewer" hidden>
+            <div class="log-toolbar">
+              <span id="log-summary">Loading...</span>
+              <button type="button" class="link-button" id="log-refresh">Refresh</button>
+            </div>
+            <ol class="log-list" id="log-list"></ol>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>System helper</strong>
+              <span id="helper-state">Needed for excluded sites.</span>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="action-button secondary-button fit-button" id="helper-reinstall" hidden>Reinstall</button>
+              <button type="button" class="action-button disconnect-button fit-button" id="exclusions-uninstall" hidden>Remove</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3>Reset</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Reset Autopilot</strong>
+              <span>Forgets saved networks, rules, excluded sites, profile names and settings, then restarts. The system helper and OpenVPN Connect are left as they are.</span>
+            </div>
+            <button type="button" class="action-button disconnect-button fit-button" id="reset-app">Reset...</button>
+          </div>
+        </section>
+      </div>
 
       <footer class="app-footer">
         <span>OpenVPN Autopilot</span>

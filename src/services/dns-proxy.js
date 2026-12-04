@@ -6,6 +6,7 @@ const {
   parseQuery,
   parseAnswers,
   buildEmptyResponse,
+  buildAddressResponse,
   buildFailureResponse
 } = require('../utils/dns-message');
 
@@ -18,8 +19,9 @@ const UPSTREAM_TIMEOUT = 2500;
  *   2. lets the caller route the returned IPv4 addresses outside the VPN
  *      (onAddresses) BEFORE answering, so the first connection already
  *      bypasses the VPN,
- *   3. answers. IPv6 and HTTPS records are answered empty, so apps connect
- *      over IPv4, the address family that is routed.
+ *   3. answers with just the addresses, under the name asked for (no CNAME
+ *      chain; see buildAddressResponse). IPv6 and HTTPS records are answered
+ *      empty, so apps connect over IPv4, the address family that is routed.
  */
 class DNSProxy extends EventEmitter {
   /**
@@ -109,10 +111,13 @@ class DNSProxy extends EventEmitter {
 
     if (query.type === TYPE.A) {
       try {
-        const addresses = [...new Set(parseAnswers(response).map((record) => record.address))];
+        const records = parseAnswers(response);
+        const addresses = [...new Set(records.map((record) => record.address))];
 
         if (addresses.length) {
           await this.onAddresses(addresses, query.name);
+          this.reply(buildAddressResponse(message, records), remote);
+          return;
         }
       } catch (error) {
         this.emit('error', error);

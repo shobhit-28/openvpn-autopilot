@@ -36,6 +36,19 @@ module.exports = [
     ]
   },
   {
+    // Hotstar became JioHotstar in 2025; both names are still in use.
+    id: 'hotstar',
+    name: 'JioHotstar',
+    enabledByDefault: false,
+    domains: [
+      'hotstar.com',
+      'jiohotstar.com',
+      'hotstarext.com',
+      'hotstar-cdn.net',
+      'jiocinema.com'
+    ]
+  },
+  {
     id: 'spotify',
     name: 'Spotify',
     enabledByDefault: false,
@@ -48,6 +61,17 @@ module.exports = [
       'spoti.fi',
       'audio-ak-spotify-com.akamaized.net',
       'audio4-ak-spotify-com.akamaized.net'
+    ]
+  },
+  {
+    id: 'reddit',
+    name: 'Reddit',
+    enabledByDefault: false,
+    domains: [
+      'reddit.com',
+      'redd.it',
+      'redditmedia.com',
+      'redditstatic.com'
     ]
   }
 ];

@@ -157,6 +157,38 @@ function buildEmptyResponse(query) {
   return Buffer.concat([header, query.subarray(12, questionEnd)]);
 }
 
+/**
+ * Builds an answer that gives the addresses directly under the name asked
+ * for, without the CNAME chain the server returned. macOS caches a CNAME
+ * chain and, once the addresses expire, looks up the chain's last name
+ * itself. That name (e.g. e123.akamaiedge.net) is not an excluded domain, so
+ * the lookup would go through the VPN's DNS and return addresses that are
+ * not routed outside the VPN. Without the chain, every refresh comes back
+ * here.
+ * @param {Buffer} query
+ * @param {Array<{address: string, ttl: number}>} records
+ */
+function buildAddressResponse(query, records) {
+  const response = buildEmptyResponse(query);
+  // The shortest lifetime in the original answer, so nothing is kept longer.
+  const ttl = Math.min(...records.map((record) => record.ttl));
+
+  response.writeUInt16BE(records.length, 6);
+
+  const answers = records.map(({ address }) => {
+    const record = Buffer.alloc(16);
+    record.writeUInt16BE(0xc00c, 0); // Name: pointer to the question.
+    record.writeUInt16BE(TYPE.A, 2);
+    record.writeUInt16BE(1, 4); // Class IN.
+    record.writeUInt32BE(ttl, 6);
+    record.writeUInt16BE(4, 10);
+    address.split('.').forEach((octet, index) => record.writeUInt8(Number(octet), 12 + index));
+    return record;
+  });
+
+  return Buffer.concat([response, ...answers]);
+}
+
 /** Builds a SERVFAIL response (upstream unreachable). */
 function buildFailureResponse(query) {
   const response = buildEmptyResponse(query);
@@ -169,5 +201,6 @@ module.exports = {
   parseQuery,
   parseAnswers,
   buildEmptyResponse,
+  buildAddressResponse,
   buildFailureResponse
 };

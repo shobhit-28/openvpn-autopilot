@@ -18,8 +18,10 @@ contextBridge.exposeInMainWorld('appApi', {
   getProfiles: () => ipcRenderer.invoke('profiles:get'),
   refreshProfiles: () => ipcRenderer.invoke('profiles:refresh'),
   selectProfile: (profileId) => ipcRenderer.invoke('profiles:select', profileId),
+  renameProfile: (profileId, name) => ipcRenderer.invoke('profiles:rename', profileId, name),
 
   // Status
+  getProviderStatus: () => ipcRenderer.invoke('provider:get-status'),
   getVPNStatus: () => ipcRenderer.invoke('vpn:get-status'),
   getWiFiStatus: () => ipcRenderer.invoke('wifi:get-status'),
 
@@ -47,6 +49,15 @@ contextBridge.exposeInMainWorld('appApi', {
   removeExclusion: (domain) => ipcRenderer.invoke('exclusions:remove', domain),
   installExclusionHelper: () => ipcRenderer.invoke('exclusions:install'),
   uninstallExclusionHelper: () => ipcRenderer.invoke('exclusions:uninstall'),
+
+  // Settings
+  getPreferences: () => ipcRenderer.invoke('app:get-preferences'),
+  setOpenAtLogin: (enabled) => ipcRenderer.invoke('app:set-open-at-login', enabled),
+  showLogFile: () => ipcRenderer.invoke('app:show-log'),
+  readLog: () => ipcRenderer.invoke('app:read-log'),
+  resetApp: () => ipcRenderer.invoke('app:reset'),
+  getOpenVPNSettings: () => ipcRenderer.invoke('openvpn:get-settings'),
+  applyOpenVPNRecommended: () => ipcRenderer.invoke('openvpn:apply-recommended'),
 
   // Live updates
   onVPNStatusChanged: (callback) => subscribe('vpn:status-changed', callback),

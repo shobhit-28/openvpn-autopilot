@@ -1,4 +1,23 @@
 
+// Theme: saved in this window's storage; "system" follows macOS light/dark.
+const THEMES = ['system', 'midnight', 'daylight', 'ocean', 'forest', 'graphite'];
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+function themeChoice() {
+  const saved = localStorage.getItem('theme');
+  return THEMES.includes(saved) ? saved : 'midnight';
+}
+
+function applyTheme() {
+  const choice = themeChoice();
+  document.documentElement.dataset.theme = choice === 'system'
+    ? (darkScheme.matches ? 'midnight' : 'daylight')
+    : choice;
+}
+
+applyTheme();
+darkScheme.addEventListener('change', applyTheme);
+
 const elements = {
   appName: document.getElementById('app-name'),
   appVersion: document.getElementById('app-version'),
@@ -31,7 +50,6 @@ const elements = {
   automationMessage: document.getElementById('automation-message'),
   automationToggle: document.getElementById('automation-toggle'),
   automationResume: document.getElementById('automation-resume'),
-  automationLastAction: document.getElementById('automation-last-action'),
   networkList: document.getElementById('network-list'),
   networksEmpty: document.getElementById('networks-empty'),
   exclusionsStatus: document.getElementById('exclusions-status'),
@@ -46,8 +64,77 @@ const elements = {
   customDomainAdd: document.getElementById('custom-domain-add'),
   customDomainList: document.getElementById('custom-domain-list'),
   customDomainEmpty: document.getElementById('custom-domain-empty'),
-  exclusionsUninstall: document.getElementById('exclusions-uninstall')
+  exclusionsUninstall: document.getElementById('exclusions-uninstall'),
+  mainContent: document.getElementById('main-content'),
+  pageEyebrow: document.getElementById('page-eyebrow'),
+  pageTitle: document.getElementById('page-title'),
+  dashboardProfile: document.getElementById('dashboard-profile'),
+  systemStatus: document.getElementById('system-status'),
+  systemStatusText: document.getElementById('system-status-text'),
+  providerFooter: document.getElementById('provider-footer'),
+  providerName: document.getElementById('provider-name'),
+  providerStatus: document.getElementById('provider-status'),
+  dashboardNetworks: document.getElementById('dashboard-networks'),
+  profileList: document.getElementById('profile-list'),
+  profilesEmpty: document.getElementById('profiles-empty'),
+  dashboardExclusionsStatus: document.getElementById('dashboard-exclusions-status'),
+  dashboardExclusionsTitle: document.getElementById('dashboard-exclusions-title'),
+  dashboardExclusionsMessage: document.getElementById('dashboard-exclusions-message'),
+  helperState: document.getElementById('helper-state'),
+  helperReinstall: document.getElementById('helper-reinstall'),
+  openAtLogin: document.getElementById('open-at-login'),
+  openAtLoginNote: document.getElementById('open-at-login-note'),
+  ovpnConnectOnLaunch: document.getElementById('ovpn-connect-on-launch'),
+  ovpnDisconnectConfirmation: document.getElementById('ovpn-disconnect-confirmation'),
+  ovpnApply: document.getElementById('ovpn-apply'),
+  showLog: document.getElementById('show-log'),
+  viewLog: document.getElementById('view-log'),
+  logViewer: document.getElementById('log-viewer'),
+  logSummary: document.getElementById('log-summary'),
+  logRefresh: document.getElementById('log-refresh'),
+  logList: document.getElementById('log-list'),
+  resetApp: document.getElementById('reset-app')
 };
+
+// ---------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------
+
+const PAGES = {
+  dashboard: ['WORKSPACE / OVERVIEW', 'Dashboard'],
+  networks: ['WORKSPACE / AUTOMATION', 'Wi-Fi Rules'],
+  exclusions: ['WORKSPACE / SPLIT TUNNELLING', 'Excluded Sites'],
+  profiles: ['WORKSPACE / OPENVPN CONNECT', 'VPN Profiles'],
+  settings: ['APP / PREFERENCES', 'Settings']
+};
+
+function showPage(name) {
+  if (!PAGES[name]) {
+    return;
+  }
+
+  document.querySelectorAll('.page').forEach((page) => {
+    page.hidden = page.dataset.page !== name;
+  });
+
+  document.querySelectorAll('.nav-item').forEach((item) => {
+    item.classList.toggle('active', item.dataset.goto === name);
+  });
+
+  setText(elements.pageEyebrow, PAGES[name][0]);
+  setText(elements.pageTitle, PAGES[name][1]);
+
+  // A message from another page would be out of context here.
+  if (elements.feedback) {
+    elements.feedback.hidden = true;
+  }
+
+  elements.mainContent?.scrollTo(0, 0);
+
+  if (name === 'settings') {
+    loadSettingsPage();
+  }
+}
 
 const exclusionLabels = {
   checking: 'Checking',
@@ -73,6 +160,8 @@ const wifiStatusLabels = {
 
 // The network currently shown, and whether the user is renaming it.
 let currentWiFiState = null;
+let currentVPNStatus = null;
+let providerState = null;
 let renamingNetworkId = null;
 
 const statusLabels = {
@@ -154,6 +243,67 @@ function updateVPNStatus(state) {
   }
 
   updateButtons(status);
+  currentVPNStatus = status;
+  updateSystemStatus();
+}
+
+// ---------------------------------------------------------------------------
+// Status chip (top right) and provider (sidebar footer)
+// ---------------------------------------------------------------------------
+
+/** One line for "what is happening right now", most important first. */
+function updateSystemStatus() {
+  const wifi = currentWiFiState;
+  let network = 'Checking Wi-Fi...';
+
+  if (wifi?.status === 'connected') {
+    network = wifi.name || 'New network';
+  } else if (wifi?.status === 'disconnected' || wifi?.status === 'unavailable') {
+    network = 'No Wi-Fi';
+  }
+
+  let state = '';
+  let text = 'Checking...';
+
+  if (providerState && !providerState.available) {
+    state = 'danger';
+    text = `${providerState.name} not found`;
+  } else if (automationState?.status === 'paused') {
+    state = 'warn';
+    text = 'Automation paused';
+  } else if (currentVPNStatus === 'connecting' || currentVPNStatus === 'disconnecting') {
+    text = currentVPNStatus === 'connecting' ? 'VPN connecting...' : 'VPN disconnecting...';
+  } else if (currentVPNStatus === 'connected') {
+    state = 'ok';
+    text = `VPN on · ${network}`;
+  } else if (currentVPNStatus === 'disconnected') {
+    text = `VPN off · ${network}`;
+  }
+
+  setText(elements.systemStatusText, text);
+
+  if (elements.systemStatus) {
+    elements.systemStatus.dataset.state = state;
+  }
+}
+
+function updateProvider(state) {
+  providerState = state;
+
+  setText(elements.providerName, state.name);
+  setText(elements.providerStatus, state.available
+    ? 'Installed. Autopilot controls the VPN through it.'
+    : 'Not installed. Get it from openvpn.net.');
+
+  if (elements.providerFooter) {
+    elements.providerFooter.dataset.state = state.available ? 'ok' : 'danger';
+  }
+
+  updateSystemStatus();
+}
+
+async function loadProvider() {
+  updateProvider(await window.appApi.getProviderStatus());
 }
 
 function updateWiFiStatus(state) {
@@ -199,7 +349,9 @@ function updateWiFiStatus(state) {
     elements.wifiStatus.dataset.status = status;
   }
 
+
   renderNetworks();
+  updateSystemStatus();
 
   // Leaving the network being renamed cancels the rename.
   if (renamingNetworkId && renamingNetworkId !== state.networkId) {
@@ -348,7 +500,10 @@ function updateProfiles(state) {
     elements.profileStatus.dataset.status = selected ? 'selected' : error ? 'error' : 'pending';
   }
 
+  setText(elements.dashboardProfile, selected?.name || 'Choose a profile');
+
   renderProfileOptions(state);
+  renderProfileList();
   renderNetworks();
 
   if (elements.profileRefresh) {
@@ -405,6 +560,97 @@ async function selectProfile() {
   }
 }
 
+// The profile being renamed on the VPN Profiles page.
+let renamingProfileId = null;
+
+function renderProfileList() {
+  if (!elements.profileList || !profileState) {
+    return;
+  }
+
+  // Keep what the user is typing if the list is redrawn meanwhile.
+  const typing = elements.profileList.querySelector('input')?.value;
+  const { profiles, selected, loading } = profileState;
+
+  elements.profileList.replaceChildren(...profiles.map((profile) => {
+    const row = createElement('li', 'network-row profile-row');
+    const renamed = profile.name !== profile.originalName;
+
+    const identity = createElement('div', 'network-identity');
+    const details = [renamed ? `In OpenVPN Connect: ${profile.originalName}` : null, profile.host]
+      .filter(Boolean)
+      .join(' · ');
+    identity.append(createElement('strong', '', profile.name), createElement('span', '', details));
+
+    let status;
+
+    if (profile.id === selected?.id) {
+      status = createElement('span', 'default-tag', 'DEFAULT');
+    } else {
+      status = createElement('button', 'link-button', 'Use as default');
+      status.type = 'button';
+      status.addEventListener('click', () => useProfile(profile.id));
+    }
+
+    const actions = createElement('div', 'row-actions');
+    const rename = createElement('button', 'link-button', 'Rename');
+    rename.type = 'button';
+    rename.addEventListener('click', () => {
+      renamingProfileId = profile.id;
+      renderProfileList();
+      elements.profileList.querySelector('input')?.select();
+    });
+    actions.append(rename);
+
+    if (renamed) {
+      const reset = createElement('button', 'link-button', 'Reset name');
+      reset.type = 'button';
+      reset.addEventListener('click', () => renameProfile(profile.id, ''));
+      actions.append(reset);
+    }
+
+    row.append(identity, status, actions);
+
+    if (renamingProfileId === profile.id) {
+      row.append(buildNameForm({
+        value: profile.name,
+        typing,
+        placeholder: profile.originalName,
+        label: `New name for ${profile.name}`,
+        onSave: (name) => renameProfile(profile.id, name),
+        onCancel: () => {
+          renamingProfileId = null;
+          renderProfileList();
+        }
+      }));
+    }
+
+    return row;
+  }));
+
+  if (elements.profilesEmpty) {
+    elements.profilesEmpty.hidden = loading || profiles.length > 0;
+  }
+}
+
+async function renameProfile(profileId, name) {
+  try {
+    const state = await window.appApi.renameProfile(profileId, name);
+    renamingProfileId = null;
+    updateProfiles(state);
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to rename the profile.', 'error');
+  }
+}
+
+async function useProfile(profileId) {
+  try {
+    updateProfiles(await window.appApi.selectProfile(profileId));
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to select the profile.', 'error');
+  }
+}
+
 async function refreshProfiles() {
   try {
     updateProfiles(await window.appApi.refreshProfiles());
@@ -428,6 +674,7 @@ function updateAutomation(state) {
 
   const isFirstUpdate = automationState === null;
   automationState = state;
+  updateSystemStatus();
 
   const label = automationLabels[state.status] || 'Unknown';
   let title = label;
@@ -457,11 +704,6 @@ function updateAutomation(state) {
   }
 
   const last = state.lastAction;
-
-  setText(
-    elements.automationLastAction,
-    last ? `${last.ok ? 'OK' : 'Failed'} at ${new Date(last.at).toLocaleTimeString()}` : 'None yet'
-  );
 
   // Surface each new automatic action once (not ones from before the window opened).
   if (last && last.at !== lastAutomationActionAt) {
@@ -515,6 +757,44 @@ function createElement(tag, className, text) {
   return element;
 }
 
+/**
+ * An inline "name" form (input, Save, optional Cancel) for list rows.
+ * `typing` keeps what the user typed when the list is redrawn meanwhile.
+ */
+function buildNameForm({ value, typing, placeholder, label, onSave, onCancel }) {
+  const form = createElement('form', 'network-name-form');
+  const input = createElement('input', 'text-input');
+  const save = createElement('button', 'action-button connect-button', 'Save');
+
+  input.type = 'text';
+  input.maxLength = 50;
+  input.value = typing ?? value;
+  input.placeholder = placeholder;
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-label', label);
+  save.type = 'submit';
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    onSave(input.value);
+  });
+
+  form.append(input, save);
+
+  if (onCancel) {
+    const cancel = createElement('button', 'action-button secondary-button', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', onCancel);
+    form.append(cancel);
+  }
+
+  return form;
+}
+
+// The saved network being renamed on the Wi-Fi Rules page.
+let renamingRowId = null;
+
 function buildProfileSelect(network) {
   const select = createElement('select', 'text-input select-input');
   const profiles = profileState?.profiles || [];
@@ -541,7 +821,7 @@ function buildProfileSelect(network) {
   return select;
 }
 
-function buildNetworkRow(network) {
+function buildNetworkRow(network, typing) {
   const row = createElement('li', 'network-row');
   const isCurrent = network.id === currentWiFiState?.networkId;
 
@@ -564,13 +844,68 @@ function buildNetworkRow(network) {
   });
   toggle.append(checkbox, createElement('span', 'toggle-track'), createElement('span', '', 'Auto-connect'));
 
+  const actions = createElement('div', 'row-actions');
+  const rename = createElement('button', 'link-button', 'Rename');
+  rename.type = 'button';
+  rename.addEventListener('click', () => {
+    renamingRowId = network.id;
+    renderNetworks();
+    elements.networkList.querySelector('input[type="text"]')?.select();
+  });
+
   const forget = createElement('button', 'link-button danger-link', 'Forget');
   forget.type = 'button';
   forget.addEventListener('click', () => forgetNetwork(network));
 
-  row.append(identity, toggle, buildProfileSelect(network), forget);
+  actions.append(rename, forget);
+  row.append(identity, toggle, buildProfileSelect(network), actions);
+
+  if (renamingRowId === network.id) {
+    row.append(buildNameForm({
+      value: network.name,
+      typing,
+      placeholder: network.name,
+      label: `New name for ${network.name}`,
+      onSave: (name) => renameNetwork(network.id, name),
+      onCancel: () => {
+        renamingRowId = null;
+        renderNetworks();
+      }
+    }));
+  }
 
   return row;
+}
+
+/** The network you are on, before it has a name: naming it saves it. */
+function buildNewNetworkRow(state, typing) {
+  const row = createElement('li', 'network-row');
+  const identity = createElement('div', 'network-identity');
+  const name = createElement('strong', '', 'New network');
+
+  name.append(createElement('span', 'current-tag', 'CURRENT'));
+  identity.append(name, createElement('span', '', `Router ${state.networkId.replace(/^router:/, '')}`));
+
+  row.append(identity, buildNameForm({
+    value: '',
+    typing,
+    placeholder: 'Name this network, e.g. Office',
+    label: 'Name for this network',
+    onSave: (value) => renameNetwork(state.networkId, value)
+  }));
+
+  return row;
+}
+
+async function renameNetwork(networkId, name) {
+  try {
+    const network = await window.appApi.nameNetwork(networkId, name);
+    renamingRowId = null;
+    showFeedback(`Saved as "${network.name}".`, 'success');
+    renderNetworks();
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to save the network name.', 'error');
+  }
 }
 
 function renderNetworks() {
@@ -578,15 +913,38 @@ function renderNetworks() {
     return;
   }
 
-  elements.networkList.replaceChildren(...networks.map(buildNetworkRow));
+  // Keep what the user is typing if the list is redrawn meanwhile.
+  const typing = elements.networkList.querySelector('input[type="text"]')?.value;
+  const current = currentWiFiState;
+  const unsaved = current?.status === 'connected' && current.networkId && !current.known;
+
+  if (renamingRowId && !networks.some((network) => network.id === renamingRowId)) {
+    renamingRowId = null;
+  }
+
+  const rows = networks.map((network) => buildNetworkRow(network, renamingRowId === network.id ? typing : undefined));
+
+  if (unsaved) {
+    rows.unshift(buildNewNetworkRow(current, renamingRowId ? undefined : typing));
+  }
+
+  const hadFocus = elements.networkList.contains(document.activeElement);
+  elements.networkList.replaceChildren(...rows);
+
+  if (hadFocus) {
+    elements.networkList.querySelector('input[type="text"]')?.focus();
+  }
 
   if (elements.networksEmpty) {
-    elements.networksEmpty.hidden = networks.length > 0;
+    elements.networksEmpty.hidden = rows.length > 0;
   }
 }
 
 function updateNetworks(list) {
   networks = Array.isArray(list) ? list : [];
+  setText(elements.dashboardNetworks, networks.length
+    ? `Manage ${networks.length} ${networks.length === 1 ? 'network' : 'networks'}`
+    : 'Add a network');
   renderNetworks();
 }
 
@@ -646,6 +1004,32 @@ function updateExclusions(state) {
 
   if (elements.exclusionsUninstall) {
     elements.exclusionsUninstall.hidden = !installed;
+  }
+
+  const sites = [
+    ...state.presets.filter((preset) => preset.enabled).map((preset) => preset.name),
+    ...state.custom.filter((domain) => !state.paused.includes(domain))
+  ];
+
+  setText(elements.dashboardExclusionsStatus, exclusionLabels[state.status] || state.status);
+  setText(elements.dashboardExclusionsTitle, state.status === 'active'
+    ? `${sites.length} site${sites.length === 1 ? '' : 's'} skip the VPN`
+    : exclusionLabels[state.status] || state.status);
+  setText(elements.dashboardExclusionsMessage, state.status === 'active' ? sites.join(', ') : state.message);
+
+  if (elements.dashboardExclusionsStatus && elements.exclusionsStatus) {
+    elements.dashboardExclusionsStatus.dataset.status = elements.exclusionsStatus.dataset.status;
+  }
+
+  setText(elements.helperState, {
+    installed: 'Installed. Needed for excluded sites.',
+    outdated: 'Out of date. Reinstall it to keep excluded sites working.',
+    missing: 'Not installed. Set it up on the Excluded Sites page when you want to exclude sites.',
+    checking: 'Checking...'
+  }[state.helper] || 'Needed for excluded sites.');
+
+  if (elements.helperReinstall) {
+    elements.helperReinstall.hidden = !installed && state.helper !== 'outdated';
   }
 
   // Lists can be edited before setup; they apply once the helper is installed.
@@ -798,6 +1182,14 @@ async function setUpExclusions() {
   }
 }
 
+async function reinstallHelper() {
+  showFeedback('macOS will ask for your password to reinstall the helper.', 'info');
+
+  if (await runExclusionAction(() => window.appApi.installExclusionHelper())) {
+    showFeedback('System helper reinstalled.', 'success');
+  }
+}
+
 async function uninstallExclusions() {
   if (!window.confirm('Remove the system helper? Excluded sites will go through the VPN again, and macOS will ask for your password.')) {
     return;
@@ -806,6 +1198,148 @@ async function uninstallExclusions() {
   await runExclusionAction(
     () => window.appApi.uninstallExclusionHelper()
   );
+}
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+function showOpenVPNSetting(element, ok) {
+  if (element) {
+    element.textContent = ok ? 'Set correctly' : 'Needs changing';
+    element.dataset.state = ok ? 'ok' : 'change';
+  }
+}
+
+async function loadOpenVPNSettings(request) {
+  try {
+    const settings = await request;
+    showOpenVPNSetting(elements.ovpnConnectOnLaunch, !settings.connectOnLaunch);
+    showOpenVPNSetting(elements.ovpnDisconnectConfirmation, !settings.disconnectConfirmation);
+
+    if (elements.ovpnApply) {
+      elements.ovpnApply.hidden = !settings.connectOnLaunch && !settings.disconnectConfirmation;
+    }
+
+    return true;
+  } catch (error) {
+    setText(elements.ovpnConnectOnLaunch, 'Unavailable');
+    setText(elements.ovpnDisconnectConfirmation, 'Unavailable');
+    showFeedback(cleanIpcError(error) || 'Unable to read OpenVPN Connect settings.', 'error');
+    return false;
+  }
+}
+
+async function loadSettingsPage() {
+  const choice = themeChoice();
+
+  document.querySelectorAll('input[name="theme"]').forEach((radio) => {
+    radio.checked = radio.value === choice;
+  });
+
+  try {
+    const preferences = await window.appApi.getPreferences();
+
+    if (elements.openAtLogin) {
+      elements.openAtLogin.checked = preferences.openAtLogin;
+      elements.openAtLogin.disabled = !preferences.openAtLoginSupported;
+    }
+
+    if (!preferences.openAtLoginSupported) {
+      setText(elements.openAtLoginNote, 'Available in the installed app. When run from the project folder, macOS would start Electron instead of Autopilot.');
+    }
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to read settings.', 'error');
+  }
+
+  loadOpenVPNSettings(window.appApi.getOpenVPNSettings());
+}
+
+async function setOpenAtLogin() {
+  try {
+    const preferences = await window.appApi.setOpenAtLogin(elements.openAtLogin.checked);
+    elements.openAtLogin.checked = preferences.openAtLogin;
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to change open at login.', 'error');
+  }
+}
+
+function toggleLogViewer() {
+  const open = elements.logViewer.hidden;
+
+  elements.logViewer.hidden = !open;
+  elements.viewLog.textContent = open ? 'Hide log' : 'View log';
+  elements.viewLog.setAttribute('aria-expanded', String(open));
+
+  if (open) {
+    loadLog();
+  }
+}
+
+function formatLogTime(time) {
+  const date = new Date(time);
+  const clock = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  return date.toDateString() === new Date().toDateString()
+    ? clock
+    : `${date.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${clock}`;
+}
+
+function formatLogDetails(details) {
+  return Object.entries(details || {})
+    .map(([key, value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value}`)
+    .join(' · ');
+}
+
+/** Shows the latest log entries, newest first. */
+async function loadLog() {
+  try {
+    const entries = await window.appApi.readLog();
+
+    elements.logSummary.textContent = entries.length
+      ? `Latest ${entries.length} entries, newest first.`
+      : 'Nothing logged yet.';
+    elements.logList.replaceChildren(...entries.reverse().map((entry) => {
+      const item = createElement('li', 'log-entry');
+      const message = createElement('span', 'log-message', entry.message);
+      const details = formatLogDetails(entry.details);
+
+      item.dataset.level = entry.level;
+      item.append(
+        createElement('time', 'log-time', formatLogTime(entry.time)),
+        createElement('span', 'log-scope', entry.scope),
+        message
+      );
+
+      if (details) {
+        message.append(createElement('small', 'log-details', details));
+      }
+
+      return item;
+    }));
+    elements.logList.scrollTop = 0;
+  } catch (error) {
+    elements.logSummary.textContent = cleanIpcError(error) || 'Unable to read the log.';
+  }
+}
+
+async function applyOpenVPNRecommended() {
+  elements.ovpnApply.disabled = true;
+
+  if (await loadOpenVPNSettings(window.appApi.applyOpenVPNRecommended())) {
+    showFeedback('OpenVPN Connect settings updated.', 'success');
+  }
+
+  elements.ovpnApply.disabled = false;
+}
+
+async function resetApp() {
+  if (!window.confirm('Reset Autopilot? Saved networks, rules, excluded sites, profile names and settings are forgotten, and Autopilot restarts.')) {
+    return;
+  }
+
+  localStorage.removeItem('theme');
+  await window.appApi.resetApp();
 }
 
 async function loadExclusions() {
@@ -823,13 +1357,12 @@ async function loadNetworksAndAutomation() {
 }
 
 async function loadInitialStatus() {
-  const [vpnState, wifiState] = await Promise.all([
-    window.appApi.getVPNStatus(),
-    window.appApi.getWiFiStatus()
+  // Show each as soon as it arrives: holding one back until the other is in
+  // can overwrite a newer update that was pushed in the meantime.
+  await Promise.all([
+    window.appApi.getVPNStatus().then(updateVPNStatus),
+    window.appApi.getWiFiStatus().then(updateWiFiStatus)
   ]);
-
-  updateVPNStatus(vpnState);
-  updateWiFiStatus(wifiState);
 }
 
 async function runVPNAction(action) {
@@ -888,6 +1421,30 @@ function initializeEventListeners() {
     runVPNAction('disconnect');
   });
 
+  // Sidebar items and in-page links that open another page.
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-goto]');
+
+    if (target) {
+      showPage(target.dataset.goto);
+    }
+  });
+
+  document.querySelectorAll('input[name="theme"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      localStorage.setItem('theme', radio.value);
+      applyTheme();
+    });
+  });
+
+  elements.openAtLogin?.addEventListener('change', setOpenAtLogin);
+  elements.ovpnApply?.addEventListener('click', applyOpenVPNRecommended);
+  elements.showLog?.addEventListener('click', () => window.appApi.showLogFile());
+  elements.viewLog?.addEventListener('click', toggleLogViewer);
+  elements.logRefresh?.addEventListener('click', loadLog);
+  elements.helperReinstall?.addEventListener('click', reinstallHelper);
+  elements.resetApp?.addEventListener('click', resetApp);
+
   elements.exclusionsSetup?.addEventListener('click', setUpExclusions);
   elements.exclusionsUninstall?.addEventListener('click', uninstallExclusions);
   elements.customDomainForm?.addEventListener('submit', addCustomDomain);
@@ -919,6 +1476,7 @@ async function initializeApp() {
   try {
     await Promise.all([
       loadAppInfo(),
+      loadProvider(),
       loadProfiles(),
       loadNetworksAndAutomation(),
       loadExclusions(),
@@ -928,6 +1486,11 @@ async function initializeApp() {
     showFeedback(error.message || 'Unable to initialize the dashboard.', 'error');
   }
 }
+
+// Notice OpenVPN Connect being installed or removed while the app runs.
+window.addEventListener('focus', () => {
+  loadProvider().catch(() => {});
+});
 
 window.addEventListener('beforeunload', () => {
   unsubscribeFromVPN?.();

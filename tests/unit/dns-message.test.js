@@ -6,6 +6,7 @@ const {
   parseQuery,
   parseAnswers,
   buildEmptyResponse,
+  buildAddressResponse,
   buildFailureResponse
 } = require('../../src/utils/dns-message');
 
@@ -75,4 +76,18 @@ test('rejects malformed messages instead of crashing', () => {
   assert.throws(() => parseQuery(Buffer.alloc(5)));
   assert.throws(() => parseQuery(loop), /loop/);
   assert.throws(() => parseAnswers(buildResponse().subarray(0, 60)));
+});
+
+test('answers addresses under the name asked for, without the CNAME chain', () => {
+  const query = buildQuery('www.example.com', TYPE.A, 0x1234);
+  const response = buildAddressResponse(query, parseAnswers(buildResponse()));
+
+  assert.equal(response.readUInt16BE(0), 0x1234);
+  assert.equal(response.readUInt16BE(6), 2); // Two answers, no CNAME.
+  assert.equal(parseQuery(response).name, 'www.example.com');
+  // Both addresses, each with the shortest TTL of the original answer.
+  assert.deepEqual(parseAnswers(response), [
+    { address: '203.0.113.10', ttl: 30 },
+    { address: '203.0.113.11', ttl: 30 }
+  ]);
 });

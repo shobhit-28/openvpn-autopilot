@@ -8,6 +8,12 @@ const { execute } = require('../../utils/exec');
 // rejected before it reaches the command line.
 const PROFILE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
+// OpenVPN Connect settings that matter to Autopilot. Changing them does not
+// affect how the VPN itself works:
+//  - connect-on-launch: connecting by itself when opened fights the Wi-Fi rules.
+//  - disconnect-confirmation: an "are you sure?" prompt blocks automatic disconnects.
+const MANAGED_SETTINGS = ['connect-on-launch', 'disconnect-confirmation'];
+
 /**
  * Drives OpenVPN Connect through its command-line interface.
  */
@@ -64,6 +70,31 @@ class OpenVPNProvider extends VPNProvider {
         name: String(profile.name || profile.host || profile.id),
         host: profile.host ? String(profile.host) : null
       }));
+  }
+
+  /** OpenVPN Connect's own settings, e.g. { 'connect-on-launch': false, ... }. */
+  async getSettings() {
+    await this.ensureAvailable();
+
+    const { stdout } = await execute(this.executablePath, ['--list-settings']);
+    const start = stdout.indexOf('{');
+    const end = stdout.lastIndexOf('}');
+
+    try {
+      return JSON.parse(stdout.slice(start, end + 1));
+    } catch {
+      throw new Error('OpenVPN Connect returned unreadable settings.');
+    }
+  }
+
+  /** Changes one of the OpenVPN Connect settings Autopilot manages. */
+  async setSetting(name, value) {
+    if (!MANAGED_SETTINGS.includes(name) || typeof value !== 'boolean') {
+      throw new Error('Unsupported OpenVPN Connect setting.');
+    }
+
+    await this.ensureAvailable();
+    await execute(this.executablePath, [`--set-setting=${name}`, `--value=${value}`]);
   }
 
   validateProfileId(profileId) {

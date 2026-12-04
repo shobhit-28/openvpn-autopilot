@@ -73,7 +73,7 @@
       <section class="section-heading">
         <div>
           <h3>Connection overview</h3>
-          <p>Manage your OpenVPN connection</p>
+          <p>Manage your VPN connections and network</p>
         </div>
       </section>
 
@@ -102,18 +102,60 @@
 
         <article class="panel profile-panel">
           <div class="panel-top">
-            <span class="panel-label">ACTIVE PROFILE</span>
-            <span class="status-badge neutral">Saved</span>
+            <span class="panel-label">VPN PROFILE</span>
+            <span class="status-badge neutral" id="profile-status">Loading...</span>
           </div>
 
-          <div class="status-value profile-name" id="profile-name">Loading profile...</div>
-          <p class="panel-description">Selected OpenVPN connection profile.</p>
+          <div class="status-value profile-name" id="profile-name">Loading profiles...</div>
+          <p class="panel-description" id="profile-message">Profiles are read from OpenVPN Connect.</p>
+
+          <div class="profile-picker">
+            <select class="text-input select-input" id="profile-select" aria-label="VPN profile" disabled>
+              <option>Loading...</option>
+            </select>
+            <button type="button" class="action-button secondary-button" id="profile-refresh">Refresh</button>
+          </div>
 
           <div class="panel-divider"></div>
 
           <div class="panel-meta">
+            <span>Server</span>
+            <strong id="profile-host">-</strong>
+          </div>
+
+          <div class="panel-meta">
             <span>Profile ID</span>
-            <strong id="profile-id">Loading...</strong>
+            <strong id="profile-id">-</strong>
+          </div>
+        </article>
+
+        <article class="panel wifi-panel">
+          <div class="panel-top">
+            <span class="panel-label">CURRENT WI-FI</span>
+            <span class="status-badge neutral" id="wifi-status">Checking...</span>
+          </div>
+
+          <div class="status-value wifi-name" id="current-wifi">Checking network...</div>
+          <p class="panel-description" id="wifi-message">Currently connected wireless network.</p>
+
+          <form class="network-name-form" id="network-name-form" hidden>
+            <input class="text-input" id="network-name-input" type="text" maxlength="50" placeholder="Name this network, e.g. Office" autocomplete="off" spellcheck="false">
+            <button type="submit" class="action-button connect-button" id="network-name-save">Save</button>
+            <button type="button" class="action-button disconnect-button" id="network-name-cancel" hidden>Cancel</button>
+          </form>
+
+          <button type="button" class="link-button" id="network-rename-button" hidden>Rename this network</button>
+
+          <div class="panel-divider"></div>
+
+          <div class="panel-meta">
+            <span>Interface</span>
+            <strong id="wifi-interface">Detecting...</strong>
+          </div>
+
+          <div class="panel-meta">
+            <span>Router</span>
+            <strong id="wifi-router">Detecting...</strong>
           </div>
         </article>
 
@@ -153,7 +195,7 @@
         </div>
       </section>
 
-      <div class="feedback-message" id="feedback-message" role="status" aria-live="polite"></div>
+      <div class="feedback-message" id="feedback" role="status" aria-live="polite" hidden></div>
 
       <footer class="app-footer">
         <span>OpenVPN Autopilot</span>

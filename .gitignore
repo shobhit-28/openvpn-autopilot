@@ -52,3 +52,5 @@ coverage/
 # Local application configuration
 config/local.js
 config/local.json
+
+claude.md

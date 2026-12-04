@@ -1,16 +1,83 @@
 
+const fs = require('fs');
 const config = require('../../../config/defaults');
+const VPNProvider = require('../base/provider');
 const { execute } = require('../../utils/exec');
 
-class OpenVPNProvider {
-  constructor() {
-    this.executablePath = config.openvpn.executablePath;
-    this.profile = config.vpn.profile;
+// Profile ids from OpenVPN Connect are numeric strings; anything else is
+// rejected before it reaches the command line.
+const PROFILE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * Drives OpenVPN Connect through its command-line interface.
+ */
+class OpenVPNProvider extends VPNProvider {
+  constructor(options = {}) {
+    super();
+    this.executablePath = options.executablePath || config.openvpn.executablePath;
   }
 
-  async connect() {
+  get name() {
+    return 'OpenVPN Connect';
+  }
+
+  async isAvailable() {
+    try {
+      await fs.promises.access(this.executablePath, fs.constants.X_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async ensureAvailable() {
+    if (!(await this.isAvailable())) {
+      throw new Error('OpenVPN Connect is not installed. Install it from openvpn.net, then try again.');
+    }
+  }
+
+  async listProfiles() {
+    await this.ensureAvailable();
+
+    const { stdout } = await execute(this.executablePath, ['--list-profiles']);
+
+    // The output is a JSON array; ignore anything printed around it.
+    const start = stdout.indexOf('[');
+    const end = stdout.lastIndexOf(']');
+
+    if (start === -1 || end < start) {
+      throw new Error('OpenVPN Connect returned an unexpected profile list.');
+    }
+
+    let profiles;
+
+    try {
+      profiles = JSON.parse(stdout.slice(start, end + 1));
+    } catch {
+      throw new Error('OpenVPN Connect returned an unreadable profile list.');
+    }
+
+    return profiles
+      .filter((profile) => profile && PROFILE_ID_PATTERN.test(String(profile.id)))
+      .map((profile) => ({
+        id: String(profile.id),
+        name: String(profile.name || profile.host || profile.id),
+        host: profile.host ? String(profile.host) : null
+      }));
+  }
+
+  validateProfileId(profileId) {
+    if (!PROFILE_ID_PATTERN.test(String(profileId || ''))) {
+      throw new Error('Choose a VPN profile first.');
+    }
+  }
+
+  async connect(profileId) {
+    this.validateProfileId(profileId);
+    await this.ensureAvailable();
+
     const result = await execute(this.executablePath, [
-      `--connect-shortcut=${this.profile.id}`
+      `--connect-shortcut=${profileId}`
     ]);
 
     return {
@@ -21,9 +88,12 @@ class OpenVPNProvider {
     };
   }
 
-  async disconnect() {
+  async disconnect(profileId) {
+    this.validateProfileId(profileId);
+    await this.ensureAvailable();
+
     const result = await execute(this.executablePath, [
-      `--disconnect-shortcut=${this.profile.id}`
+      `--disconnect-shortcut=${profileId}`
     ]);
 
     return {
@@ -31,12 +101,6 @@ class OpenVPNProvider {
       action: 'disconnect',
       message: 'OpenVPN disconnection command executed',
       output: result.stdout
-    };
-  }
-
-  getProfile() {
-    return {
-      ...this.profile
     };
   }
 }

@@ -4,8 +4,8 @@
  *
  * Rules:
  *  - On a network marked "auto-connect": connect the VPN if it is not on.
- *  - On any other network: disconnect the VPN, but only if automation was the
- *    one that connected it. A VPN the user turned on is never turned off.
+ *  - On any other network: disconnect the VPN. If the user connects it again
+ *    themselves, automation pauses (see Automation), so it stays on.
  *  - Do nothing while automation is off or paused, while the network is not
  *    identified yet, or while Wi-Fi is not connected.
  *
@@ -15,7 +15,6 @@
  * @param {object}  input.wifi          WiFiMonitor state.
  * @param {object|null} input.rule      Saved network (NetworkRegistry entry) or null.
  * @param {string}  input.vpnStatus     VPNMonitor status.
- * @param {boolean} input.connectedByAutomation
  * @param {string|null} input.defaultProfileId Profile selected in settings.
  * @param {Array<{id: string}>} input.profiles Profiles that exist.
  * @returns {{action: 'connect'|'disconnect'|'none', profileId?: string, reason: string}}
@@ -27,7 +26,6 @@ function decide(input) {
     wifi,
     rule,
     vpnStatus,
-    connectedByAutomation,
     defaultProfileId,
     profiles = []
   } = input;
@@ -76,7 +74,7 @@ function decide(input) {
 
   const networkLabel = rule?.name || 'this network';
 
-  if (vpnStatus === 'connected' && connectedByAutomation) {
+  if (vpnStatus === 'connected') {
     return {
       action: 'disconnect',
       reason: `Disconnecting because ${networkLabel} is not set to auto-connect.`

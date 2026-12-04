@@ -46,6 +46,7 @@ class WiFiMonitor extends EventEmitter {
       routerIP: null,
       routerMAC: null,
       ssid: null,
+      dnsServers: [],
       name: null,
       known: false,
       message: 'Checking Wi-Fi...',
@@ -123,6 +124,12 @@ class WiFiMonitor extends EventEmitter {
     const linkStatus = stdout.match(/^\s*LinkStatusActive\s*:\s*(TRUE|FALSE)\s*$/im);
     const ssidMatch = stdout.match(/^\s*SSID\s*:\s*(.*?)\s*$/im);
     const routerMatch = stdout.match(/^\s*Router\s*:\s*(\d{1,3}(?:\.\d{1,3}){3})\s*$/im);
+    // DHCP-provided DNS, e.g. "domain_name_server (ip_mult): {192.168.1.1, 8.8.8.8}"
+    const dnsMatch = stdout.match(/domain_name_server\s*\(ip_mult\)\s*:\s*\{([^}]*)\}/i);
+    const dnsServers = (dnsMatch?.[1] || '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter((value) => /^\d{1,3}(\.\d{1,3}){3}$/.test(value) && !value.startsWith('127.'));
 
     const connected = linkStatus?.[1]?.toUpperCase() === 'TRUE';
     const rawSSID = ssidMatch?.[1]?.trim() || null;
@@ -131,7 +138,8 @@ class WiFiMonitor extends EventEmitter {
       connected,
       // Usually redacted on modern macOS; kept in case a future macOS shows it.
       ssid: connected && rawSSID && !isRedacted(rawSSID) ? rawSSID : null,
-      routerIP: connected ? routerMatch?.[1] || null : null
+      routerIP: connected ? routerMatch?.[1] || null : null,
+      dnsServers: connected ? dnsServers : []
     };
   }
 
@@ -204,7 +212,8 @@ class WiFiMonitor extends EventEmitter {
         interface: networkInterface,
         routerIP: details.routerIP,
         routerMAC,
-        ssid: details.ssid
+        ssid: details.ssid,
+        dnsServers: details.dnsServers
       });
     } catch (error) {
       return this.updateState({
@@ -254,6 +263,7 @@ class WiFiMonitor extends EventEmitter {
       routerIP: connected ? next.routerIP ?? null : null,
       routerMAC: connected ? next.routerMAC ?? null : null,
       ssid: connected ? next.ssid ?? null : null,
+      dnsServers: connected ? next.dnsServers ?? [] : [],
       name: saved?.name || next.ssid || null,
       known: Boolean(saved)
     };
@@ -262,8 +272,11 @@ class WiFiMonitor extends EventEmitter {
       ? next.message
       : this.describe(candidate);
 
-    const changed = Object.keys(candidate)
-      .some((key) => candidate[key] !== this.state[key]);
+    const changed = Object.keys(candidate).some((key) => (
+      Array.isArray(candidate[key])
+        ? candidate[key].join(',') !== (this.state[key] || []).join(',')
+        : candidate[key] !== this.state[key]
+    ));
 
     if (!changed) {
       return this.state;

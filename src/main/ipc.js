@@ -9,6 +9,8 @@ const NetworkRegistry = require('../services/network-registry');
 const ProfileManager = require('../services/profile-manager');
 const Automation = require('../services/automation');
 const Settings = require('../services/settings');
+const PrivilegedHelper = require('../services/privileged-helper');
+const ExclusionManager = require('../services/exclusions');
 const { configureLogger } = require('../utils/logger');
 
 const userData = app.getPath('userData');
@@ -24,7 +26,14 @@ const wifiMonitor = new WiFiMonitor({ registry: networkRegistry });
 const controller = new VPNController({
   provider: openVPN,
   monitor: vpnMonitor,
-  profiles: profileManager
+  profiles: profileManager,
+  isNetworkUp: () => wifiMonitor.getState().status === 'connected',
+  settings
+});
+const exclusions = new ExclusionManager({
+  helper: new PrivilegedHelper(),
+  wifiMonitor,
+  directory: userData
 });
 const automation = new Automation({
   controller,
@@ -66,6 +75,10 @@ function registerIpcHandlers() {
     broadcast('automation:changed', state);
   });
 
+  exclusions.on('state-changed', (state) => {
+    broadcast('exclusions:changed', state);
+  });
+
   profileManager.refresh();
 
   // Pick up profiles imported into OpenVPN Connect while the app was open.
@@ -76,10 +89,29 @@ function registerIpcHandlers() {
   vpnMonitor.start();
   wifiMonitor.start();
   automation.start();
+  exclusions.start().catch((error) => console.error('[exclusions] start failed:', error.message));
 
   app.on('before-quit', () => {
     vpnMonitor.stop();
     wifiMonitor.stop();
+  });
+
+  // Remove exclusion routes and resolver files before the app exits, so
+  // excluded sites keep working (through the VPN) while Autopilot is closed.
+  let cleanedUp = false;
+  app.on('will-quit', (event) => {
+    if (cleanedUp) {
+      return;
+    }
+
+    event.preventDefault();
+    cleanedUp = true;
+
+    const timeout = new Promise((resolve) => setTimeout(resolve, 5000));
+    Promise.race([exclusions.shutdown(), timeout])
+      .catch(() => {})
+      // Quit handlers already ran; app.quit() would be ignored here.
+      .finally(() => app.exit(0));
   });
 
   ipcMain.handle('app:get-info', () => ({
@@ -127,6 +159,16 @@ function registerIpcHandlers() {
   ipcMain.handle('automation:get', () => automation.getState());
   ipcMain.handle('automation:set-enabled', (_, enabled) => automation.setEnabled(enabled === true));
   ipcMain.handle('automation:resume', () => automation.resume());
+
+  // Excluded sites
+  ipcMain.handle('exclusions:get', () => exclusions.getState());
+  ipcMain.handle('exclusions:set-enabled', (_, enabled) => exclusions.setEnabled(enabled === true));
+  ipcMain.handle('exclusions:set-preset', (_, id, enabled) => exclusions.setPreset(String(id), enabled === true));
+  ipcMain.handle('exclusions:add', (_, input) => exclusions.addCustom(String(input ?? '')));
+  ipcMain.handle('exclusions:set-custom', (_, domain, enabled) => exclusions.setCustomEnabled(String(domain ?? ''), enabled === true));
+  ipcMain.handle('exclusions:remove', (_, domain) => exclusions.removeCustom(String(domain ?? '')));
+  ipcMain.handle('exclusions:install', () => exclusions.installHelper());
+  ipcMain.handle('exclusions:uninstall', () => exclusions.uninstallHelper());
 
   // Manual VPN control
   ipcMain.handle('vpn:connect', () => controller.connect({ origin: 'user' }));

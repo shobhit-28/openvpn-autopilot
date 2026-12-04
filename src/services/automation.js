@@ -264,7 +264,6 @@ class Automation extends EventEmitter {
       wifi,
       rule,
       vpnStatus,
-      connectedByAutomation: this.controller.connectedByAutomation,
       defaultProfileId: profileState.selected?.id || null,
       profiles: profileState.profiles
     });

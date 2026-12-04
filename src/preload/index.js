@@ -38,10 +38,21 @@ contextBridge.exposeInMainWorld('appApi', {
   setAutomationEnabled: (enabled) => ipcRenderer.invoke('automation:set-enabled', enabled),
   resumeAutomation: () => ipcRenderer.invoke('automation:resume'),
 
+  // Excluded sites
+  getExclusions: () => ipcRenderer.invoke('exclusions:get'),
+  setExclusionsEnabled: (enabled) => ipcRenderer.invoke('exclusions:set-enabled', enabled),
+  setExclusionPreset: (id, enabled) => ipcRenderer.invoke('exclusions:set-preset', id, enabled),
+  addExclusion: (input) => ipcRenderer.invoke('exclusions:add', input),
+  setExclusionCustom: (domain, enabled) => ipcRenderer.invoke('exclusions:set-custom', domain, enabled),
+  removeExclusion: (domain) => ipcRenderer.invoke('exclusions:remove', domain),
+  installExclusionHelper: () => ipcRenderer.invoke('exclusions:install'),
+  uninstallExclusionHelper: () => ipcRenderer.invoke('exclusions:uninstall'),
+
   // Live updates
   onVPNStatusChanged: (callback) => subscribe('vpn:status-changed', callback),
   onWiFiStatusChanged: (callback) => subscribe('wifi:status-changed', callback),
   onProfilesChanged: (callback) => subscribe('profiles:changed', callback),
   onNetworksChanged: (callback) => subscribe('networks:changed', callback),
-  onAutomationChanged: (callback) => subscribe('automation:changed', callback)
+  onAutomationChanged: (callback) => subscribe('automation:changed', callback),
+  onExclusionsChanged: (callback) => subscribe('exclusions:changed', callback)
 });

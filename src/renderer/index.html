@@ -30,6 +30,10 @@
           <span>⌘</span>
           Wi-Fi Rules
         </a>
+        <a class="nav-item" href="#exclusions-section">
+          <span>⇄</span>
+          Excluded Sites
+        </a>
         <a class="nav-item" href="#">
           <span>◎</span>
           VPN Profiles
@@ -185,7 +189,7 @@
       <section class="section-heading networks-heading" id="networks-section">
         <div>
           <h3>Wi-Fi rules</h3>
-          <p>Turn on auto-connect for the networks where the VPN should connect by itself. On other networks, a VPN that Autopilot connected is disconnected again.</p>
+          <p>Turn on auto-connect for the networks where the VPN should connect by itself. On other networks, the VPN is disconnected. If you connect it again yourself, Autopilot leaves it on until you change networks.</p>
         </div>
       </section>
 
@@ -194,21 +198,40 @@
         <ul class="network-list" id="network-list"></ul>
       </section>
 
-      <section class="section-heading activity-heading">
+      <section class="section-heading" id="exclusions-section">
         <div>
-          <h3>Connection activity</h3>
-          <p>Recent actions performed by Autopilot</p>
+          <h3>Excluded sites</h3>
+          <p>These sites skip the VPN and use your normal internet connection. Subdomains are included.</p>
         </div>
       </section>
 
-      <section class="activity-panel">
-        <div class="activity-item">
-          <div class="activity-icon">✓</div>
-          <div class="activity-copy">
-            <strong id="activity-title">Application initialized</strong>
-            <span id="activity-message">Waiting for your first VPN action.</span>
+      <section class="panel exclusions-panel">
+        <div class="exclusions-top">
+          <div class="exclusions-summary">
+            <span class="status-badge neutral" id="exclusions-status">Checking...</span>
+            <p id="exclusions-message">Checking setup...</p>
           </div>
-          <span class="activity-time" id="activity-time">Now</span>
+          <button type="button" class="action-button connect-button" id="exclusions-setup" hidden>Set up</button>
+          <label class="toggle" id="exclusions-toggle-label" hidden>
+            <input type="checkbox" id="exclusions-enabled" aria-label="Exclude sites from the VPN">
+            <span class="toggle-track"></span>
+            <span>Exclusions on</span>
+          </label>
+        </div>
+
+        <div class="exclusions-body" id="exclusions-body">
+          <h4>Services</h4>
+          <ul class="preset-list" id="preset-list"></ul>
+
+          <h4>Your websites</h4>
+          <form class="network-name-form" id="custom-domain-form">
+            <input class="text-input" id="custom-domain-input" type="text" maxlength="300" placeholder="Website to exclude, e.g. example.com" autocomplete="off" spellcheck="false">
+            <button type="submit" class="action-button connect-button" id="custom-domain-add">Add</button>
+          </form>
+          <ul class="domain-list" id="custom-domain-list"></ul>
+          <p class="networks-empty" id="custom-domain-empty">No websites added.</p>
+
+          <button type="button" class="link-button danger-link" id="exclusions-uninstall" hidden>Remove system helper</button>
         </div>
       </section>
 

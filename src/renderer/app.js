@@ -14,9 +14,6 @@ const elements = {
   vpnMessage: document.getElementById('vpn-message'),
   connectButton: document.getElementById('connect-button'),
   disconnectButton: document.getElementById('disconnect-button'),
-  activityTitle: document.getElementById('activity-title'),
-  activityMessage: document.getElementById('activity-message'),
-  activityTime: document.getElementById('activity-time'),
   feedback: document.getElementById('feedback'),
   currentWifi: document.getElementById('current-wifi') ||
     document.getElementById('wifi-name'),
@@ -36,7 +33,28 @@ const elements = {
   automationResume: document.getElementById('automation-resume'),
   automationLastAction: document.getElementById('automation-last-action'),
   networkList: document.getElementById('network-list'),
-  networksEmpty: document.getElementById('networks-empty')
+  networksEmpty: document.getElementById('networks-empty'),
+  exclusionsStatus: document.getElementById('exclusions-status'),
+  exclusionsMessage: document.getElementById('exclusions-message'),
+  exclusionsSetup: document.getElementById('exclusions-setup'),
+  exclusionsToggleLabel: document.getElementById('exclusions-toggle-label'),
+  exclusionsEnabled: document.getElementById('exclusions-enabled'),
+  exclusionsBody: document.getElementById('exclusions-body'),
+  presetList: document.getElementById('preset-list'),
+  customDomainForm: document.getElementById('custom-domain-form'),
+  customDomainInput: document.getElementById('custom-domain-input'),
+  customDomainAdd: document.getElementById('custom-domain-add'),
+  customDomainList: document.getElementById('custom-domain-list'),
+  customDomainEmpty: document.getElementById('custom-domain-empty'),
+  exclusionsUninstall: document.getElementById('exclusions-uninstall')
+};
+
+const exclusionLabels = {
+  checking: 'Checking',
+  'setup-required': 'Setup needed',
+  off: 'Off',
+  error: 'Error',
+  active: 'Active'
 };
 
 const automationLabels = {
@@ -70,6 +88,7 @@ let unsubscribeFromWiFi = null;
 let unsubscribeFromProfiles = null;
 let unsubscribeFromNetworks = null;
 let unsubscribeFromAutomation = null;
+let unsubscribeFromExclusions = null;
 let operationInProgress = false;
 
 // Saved networks and automation state from the main process.
@@ -88,20 +107,6 @@ function showFeedback(message, type = 'info') {
   elements.feedback.textContent = message;
   elements.feedback.dataset.type = type;
   elements.feedback.hidden = false;
-}
-
-function setActivity(title, message) {
-  if (elements.activityTitle) {
-    elements.activityTitle.textContent = title;
-  }
-
-  if (elements.activityMessage) {
-    elements.activityMessage.textContent = message;
-  }
-
-  if (elements.activityTime) {
-    elements.activityTime.textContent = new Date().toLocaleTimeString();
-  }
 }
 
 function hasUsableProfile() {
@@ -149,16 +154,6 @@ function updateVPNStatus(state) {
   }
 
   updateButtons(status);
-
-  if (state.updatedAt) {
-    setActivity('VPN status updated', state.message || label);
-
-    if (elements.activityTime) {
-      elements.activityTime.textContent = new Date(
-        state.updatedAt
-      ).toLocaleTimeString();
-    }
-  }
 }
 
 function updateWiFiStatus(state) {
@@ -258,7 +253,6 @@ async function saveNetworkName(event) {
     const network = await window.appApi.nameNetwork(networkId, name);
     renamingNetworkId = null;
     showFeedback(`Saved this network as "${network.name}".`, 'success');
-    setActivity('Network named', `This network will be recognised as ${network.name}.`);
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to save the network name.', 'error');
   } finally {
@@ -405,7 +399,6 @@ async function selectProfile() {
   try {
     const state = await window.appApi.selectProfile(profileId);
     updateProfiles(state);
-    setActivity('VPN profile selected', `Autopilot will connect with ${state.selected?.name || 'the selected profile'}.`);
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to select the profile.', 'error');
     updateProfiles(profileState);
@@ -474,12 +467,8 @@ function updateAutomation(state) {
   if (last && last.at !== lastAutomationActionAt) {
     lastAutomationActionAt = last.at;
 
-    if (!isFirstUpdate) {
-      setActivity(last.ok ? 'Automation' : 'Automation failed', last.message);
-
-      if (!last.ok) {
-        showFeedback(last.message, 'error');
-      }
+    if (!isFirstUpdate && !last.ok) {
+      showFeedback(last.message, 'error');
     }
   }
 }
@@ -492,14 +481,7 @@ async function toggleAutomation() {
   elements.automationToggle.disabled = true;
 
   try {
-    const enabled = !automationState.enabled;
-    updateAutomation(await window.appApi.setAutomationEnabled(enabled));
-    setActivity(
-      enabled ? 'Automation turned on' : 'Automation turned off',
-      enabled
-        ? 'Autopilot will follow your Wi-Fi rules.'
-        : 'The VPN will only change when you click Connect or Disconnect.'
-    );
+    updateAutomation(await window.appApi.setAutomationEnabled(!automationState.enabled));
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to change automation.', 'error');
   } finally {
@@ -510,7 +492,6 @@ async function toggleAutomation() {
 async function resumeAutomation() {
   try {
     updateAutomation(await window.appApi.resumeAutomation());
-    setActivity('Automation resumed', 'Autopilot is following your Wi-Fi rules again.');
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to resume automation.', 'error');
   }
@@ -611,16 +592,7 @@ function updateNetworks(list) {
 
 async function updateNetworkRule(networkId, rule) {
   try {
-    const network = await window.appApi.setNetworkRule(networkId, rule);
-
-    if ('autoConnect' in rule) {
-      setActivity(
-        'Wi-Fi rule updated',
-        rule.autoConnect
-          ? `The VPN will connect automatically on ${network.name}.`
-          : `Auto-connect turned off for ${network.name}.`
-      );
-    }
+    await window.appApi.setNetworkRule(networkId, rule);
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to update the rule.', 'error');
     renderNetworks();
@@ -634,10 +606,210 @@ async function forgetNetwork(network) {
 
   try {
     updateNetworks(await window.appApi.forgetNetwork(network.id));
-    setActivity('Network forgotten', `${network.name} was removed.`);
   } catch (error) {
     showFeedback(cleanIpcError(error) || 'Unable to forget the network.', 'error');
   }
+}
+
+// ---------------------------------------------------------------------------
+// Excluded sites
+// ---------------------------------------------------------------------------
+
+function updateExclusions(state) {
+  if (!state) {
+    return;
+  }
+
+  const installed = state.helper === 'installed';
+
+  setText(elements.exclusionsStatus, exclusionLabels[state.status] || state.status);
+  setText(elements.exclusionsMessage, state.message);
+
+  if (elements.exclusionsStatus) {
+    elements.exclusionsStatus.dataset.status = state.status === 'active'
+      ? 'active'
+      : state.status === 'setup-required' || state.status === 'error' ? 'paused' : '';
+  }
+
+  if (elements.exclusionsSetup) {
+    elements.exclusionsSetup.hidden = installed;
+    elements.exclusionsSetup.textContent = state.helper === 'outdated' ? 'Update' : 'Set up';
+  }
+
+  if (elements.exclusionsToggleLabel) {
+    elements.exclusionsToggleLabel.hidden = !installed;
+  }
+
+  if (elements.exclusionsEnabled) {
+    elements.exclusionsEnabled.checked = state.enabled;
+  }
+
+  if (elements.exclusionsUninstall) {
+    elements.exclusionsUninstall.hidden = !installed;
+  }
+
+  // Lists can be edited before setup; they apply once the helper is installed.
+  elements.exclusionsBody?.classList.toggle('disabled', installed && !state.enabled);
+
+  // Only meaningful while exclusions are actually running.
+  const live = state.status === 'active';
+  renderPresets(state.presets, live);
+  renderCustomDomains(state.custom, state.paused, state.customChecks, live);
+}
+
+const CHECK_LABELS = {
+  checking: ['Checking...', 'Making sure this site goes around the VPN.'],
+  ok: ['Active', 'Checked: this site goes around the VPN. Tabs that were already open may take up to a minute to follow.'],
+  failed: ['Not working', 'Could not confirm this site goes around the VPN. Check that Wi-Fi is connected, then switch it off and on.']
+};
+
+/** The result of Autopilot's own check that a site skips the VPN. */
+function createCheckState(check) {
+  const [text, title] = CHECK_LABELS[check] || CHECK_LABELS.checking;
+  const state = createElement('small', 'use-state', text);
+  state.dataset.state = check || 'checking';
+  state.title = title;
+  return state;
+}
+
+function renderPresets(presets = [], live = false) {
+  if (!elements.presetList) {
+    return;
+  }
+
+  elements.presetList.replaceChildren(...presets.map((preset) => {
+    const item = createElement('li', 'preset-item');
+    const toggle = createElement('label', 'toggle');
+    const checkbox = createElement('input');
+
+    checkbox.type = 'checkbox';
+    checkbox.checked = preset.enabled;
+    checkbox.setAttribute('aria-label', `Exclude ${preset.name} from the VPN`);
+    checkbox.addEventListener('change', () => runExclusionAction(
+      () => window.appApi.setExclusionPreset(preset.id, checkbox.checked)
+    ));
+
+    const label = createElement('span', '', preset.name);
+    label.title = preset.domains.join(', ');
+
+    toggle.append(checkbox, createElement('span', 'toggle-track'), label);
+    item.append(toggle, live && preset.enabled
+      ? createCheckState(preset.check)
+      : createElement('small', '', `${preset.domains.length} domains`));
+
+    return item;
+  }));
+}
+
+function renderCustomDomains(domains = [], paused = [], checks = {}, live = false) {
+  if (!elements.customDomainList) {
+    return;
+  }
+
+  elements.customDomainList.replaceChildren(...domains.map((domain) => {
+    const item = createElement('li');
+    const remove = createElement('button', 'link-button danger-link', 'Remove');
+
+    remove.type = 'button';
+    remove.addEventListener('click', () => runExclusionAction(
+      () => window.appApi.removeExclusion(domain)
+    ));
+
+    const enabled = !paused.includes(domain);
+    const toggle = createElement('label', 'toggle');
+    const checkbox = createElement('input');
+
+    checkbox.type = 'checkbox';
+    checkbox.checked = enabled;
+    checkbox.setAttribute('aria-label', `Exclude ${domain} from the VPN`);
+    checkbox.addEventListener('change', () => runExclusionAction(
+      () => window.appApi.setExclusionCustom(domain, checkbox.checked)
+    ));
+
+    const name = createElement('span', '', domain);
+
+    if (live && enabled) {
+      name.append(' ', createCheckState(checks[domain]));
+    }
+
+    toggle.append(checkbox, createElement('span', 'toggle-track'), name);
+    item.append(toggle, remove);
+    return item;
+  }));
+
+  if (elements.customDomainEmpty) {
+    elements.customDomainEmpty.hidden = domains.length > 0;
+  }
+}
+
+/** Runs an exclusions call, shows the result, and reports errors. */
+async function runExclusionAction(action) {
+  try {
+    updateExclusions(await action());
+
+    return true;
+  } catch (error) {
+    showFeedback(cleanIpcError(error) || 'Unable to update excluded sites.', 'error');
+    updateExclusions(await window.appApi.getExclusions());
+    return false;
+  }
+}
+
+async function addCustomDomain(event) {
+  event.preventDefault();
+
+  const input = elements.customDomainInput?.value || '';
+
+  if (elements.customDomainAdd) {
+    elements.customDomainAdd.disabled = true;
+  }
+
+  const ok = await runExclusionAction(
+    () => window.appApi.addExclusion(input)
+  );
+
+  if (ok && elements.customDomainInput) {
+    elements.customDomainInput.value = '';
+  }
+
+  if (elements.customDomainAdd) {
+    elements.customDomainAdd.disabled = false;
+  }
+}
+
+async function setUpExclusions() {
+  if (elements.exclusionsSetup) {
+    elements.exclusionsSetup.disabled = true;
+    elements.exclusionsSetup.textContent = 'Waiting for password...';
+  }
+
+  showFeedback('macOS will ask for your password once to install the helper.', 'info');
+
+  const ok = await runExclusionAction(
+    () => window.appApi.installExclusionHelper()
+  );
+
+  if (ok) {
+    showFeedback('Setup complete. Excluded sites now skip the VPN.', 'success');
+  }
+
+  if (elements.exclusionsSetup) {
+    elements.exclusionsSetup.disabled = false;
+  }
+}
+
+async function uninstallExclusions() {
+  if (!window.confirm('Remove the system helper? Excluded sites will go through the VPN again, and macOS will ask for your password.')) {
+    return;
+  }
+
+  await runExclusionAction(
+    () => window.appApi.uninstallExclusionHelper()
+  );
+}
+
+async function loadExclusions() {
+  updateExclusions(await window.appApi.getExclusions());
 }
 
 async function loadNetworksAndAutomation() {
@@ -677,11 +849,6 @@ async function runVPNAction(action) {
     elements.feedback.hidden = true;
   }
 
-  setActivity(
-    action === 'connect' ? 'Connecting VPN' : 'Disconnecting VPN',
-    'Waiting for macOS network verification'
-  );
-
   try {
     const result = action === 'connect'
       ? await window.appApi.connectVPN()
@@ -702,7 +869,6 @@ async function runVPNAction(action) {
   } catch (error) {
     const message = cleanIpcError(error) || 'Unable to execute VPN command.';
     showFeedback(message, 'error');
-    setActivity('VPN operation failed', message);
   } finally {
     operationInProgress = false;
     updateButtons();
@@ -722,6 +888,13 @@ function initializeEventListeners() {
     runVPNAction('disconnect');
   });
 
+  elements.exclusionsSetup?.addEventListener('click', setUpExclusions);
+  elements.exclusionsUninstall?.addEventListener('click', uninstallExclusions);
+  elements.customDomainForm?.addEventListener('submit', addCustomDomain);
+  elements.exclusionsEnabled?.addEventListener('change', () => runExclusionAction(
+    () => window.appApi.setExclusionsEnabled(elements.exclusionsEnabled.checked)
+  ));
+
   elements.automationToggle?.addEventListener('click', toggleAutomation);
   elements.automationResume?.addEventListener('click', resumeAutomation);
 
@@ -737,6 +910,7 @@ function initializeEventListeners() {
   unsubscribeFromProfiles = window.appApi.onProfilesChanged(updateProfiles);
   unsubscribeFromNetworks = window.appApi.onNetworksChanged(updateNetworks);
   unsubscribeFromAutomation = window.appApi.onAutomationChanged(updateAutomation);
+  unsubscribeFromExclusions = window.appApi.onExclusionsChanged(updateExclusions);
 }
 
 async function initializeApp() {
@@ -747,6 +921,7 @@ async function initializeApp() {
       loadAppInfo(),
       loadProfiles(),
       loadNetworksAndAutomation(),
+      loadExclusions(),
       loadInitialStatus()
     ]);
   } catch (error) {
@@ -760,6 +935,7 @@ window.addEventListener('beforeunload', () => {
   unsubscribeFromProfiles?.();
   unsubscribeFromNetworks?.();
   unsubscribeFromAutomation?.();
+  unsubscribeFromExclusions?.();
 });
 
 initializeApp();

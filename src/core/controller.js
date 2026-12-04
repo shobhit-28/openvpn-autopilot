@@ -4,9 +4,10 @@ const { createLogger } = require('../utils/logger');
 
 const log = createLogger('controller');
 
-// Tunnels drop briefly when the Wi-Fi network changes and OpenVPN Connect
-// reconnects by itself, so a short outage does not end ownership. Only a VPN
-// that stays down this long is considered finished.
+// Tunnels drop when the Wi-Fi network changes or the Mac is offline, and
+// OpenVPN Connect resumes the session by itself afterwards. So ownership only
+// ends when the VPN stays down this long WHILE the network is up; time
+// without any network does not count.
 const OWNERSHIP_TIMEOUT = 120000;
 
 /**
@@ -22,17 +23,28 @@ class VPNController extends EventEmitter {
    * @param {import('../providers/base/provider')} options.provider
    * @param {import('../services/vpn-monitor')} options.monitor
    * @param {import('../services/profile-manager')} options.profiles
+   * @param {() => boolean} [options.isNetworkUp] Whether the Mac is online
+   * @param {import('../services/settings')} [options.settings] Saves who owns the
+   *   VPN, so it survives app restarts
    */
-  constructor({ provider, monitor, profiles }) {
+  constructor({ provider, monitor, profiles, isNetworkUp = () => true, settings = null }) {
     super();
 
     this.provider = provider;
     this.monitor = monitor;
     this.profiles = profiles;
+    this.isNetworkUp = isNetworkUp;
+    this.settings = settings;
     this.busy = false;
-    this.connectedProfileId = null;
-    this.connectedBy = null;
     this.disconnectedSince = null;
+
+    const saved = settings?.get('vpnOwnership') || {};
+    this.connectedBy = ['user', 'automation'].includes(saved.connectedBy) ? saved.connectedBy : null;
+    this.connectedProfileId = typeof saved.profileId === 'string' ? saved.profileId : null;
+
+    if (this.connectedBy) {
+      log.info('Restored VPN owner from the last run', { owner: this.connectedBy });
+    }
 
     this.monitor.on('state-changed', (state) => this.trackOwnership(state));
   }
@@ -47,6 +59,12 @@ class VPNController extends EventEmitter {
       return;
     }
 
+    // Offline: the session is only waiting for a network. Restart the clock.
+    if (!this.isNetworkUp()) {
+      this.disconnectedSince = null;
+      return;
+    }
+
     this.disconnectedSince = this.disconnectedSince || Date.now();
 
     if (Date.now() - this.disconnectedSince >= OWNERSHIP_TIMEOUT) {
@@ -54,10 +72,19 @@ class VPNController extends EventEmitter {
     }
   }
 
+  /** Saves the owner so a restart of the app does not forget it. */
+  saveOwnership() {
+    this.settings?.update('vpnOwnership', {
+      connectedBy: this.connectedBy,
+      profileId: this.connectedProfileId
+    });
+  }
+
   /** Records who is responsible for a VPN that is already on. */
   adoptOwnership(origin) {
     this.connectedBy = origin;
     this.disconnectedSince = null;
+    this.saveOwnership();
   }
 
   /** Forget who started the VPN (e.g. the user took over outside the app). */
@@ -69,10 +96,7 @@ class VPNController extends EventEmitter {
     this.connectedProfileId = null;
     this.connectedBy = null;
     this.disconnectedSince = null;
-  }
-
-  get connectedByAutomation() {
-    return this.connectedBy === 'automation';
+    this.saveOwnership();
   }
 
   /**
@@ -85,6 +109,7 @@ class VPNController extends EventEmitter {
       const result = await this.provider.connect(id);
       this.connectedProfileId = id;
       this.connectedBy = origin;
+      this.saveOwnership();
       return result;
     });
   }
@@ -99,6 +124,7 @@ class VPNController extends EventEmitter {
       const result = await this.provider.disconnect(id);
       this.connectedProfileId = null;
       this.connectedBy = null;
+      this.saveOwnership();
       return result;
     });
   }

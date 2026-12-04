@@ -30,7 +30,9 @@ button, a {
   display: flex;
   width: 100%;
   height: 100vh;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled by focus or #links,
+     which slides the whole app up and leaves the window blank. */
+  overflow: clip;
 }
 
 .sidebar {
@@ -379,59 +381,6 @@ nav {
   font-weight: 500;
 }
 
-.activity-heading {
-  margin-top: 36px;
-}
-
-.activity-panel {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
-}
-
-.activity-item {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 17px 19px;
-}
-
-.activity-icon {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid #39314f;
-  border-radius: 9px;
-  color: #c4b5fd;
-  background: #211b32;
-  font-size: 13px;
-}
-
-.activity-copy {
-  display: grid;
-  flex: 1;
-  gap: 5px;
-  min-width: 0;
-}
-
-.activity-copy strong {
-  font-size: 11px;
-}
-
-.activity-copy span {
-  overflow-wrap: anywhere;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.activity-time {
-  color: #777e90;
-  font-size: 10px;
-}
-
 .feedback-message {
   display: none;
   margin-top: 15px;
@@ -619,6 +568,7 @@ nav {
 }
 
 .toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -682,6 +632,130 @@ nav {
 
 .network-row .link-button {
   margin: 0;
+}
+
+
+/* Excluded sites */
+
+.exclusions-panel {
+  padding: 16px 18px;
+}
+
+.exclusions-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.exclusions-top .action-button {
+  flex: 0 0 auto;
+}
+
+.exclusions-top [hidden] {
+  display: none;
+}
+
+.exclusions-summary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.exclusions-summary p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.exclusions-body {
+  margin-top: 14px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.exclusions-body.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.exclusions-body h4 {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.preset-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.preset-item small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.use-state {
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.preset-item .use-state[data-state="ok"],
+.use-state[data-state="ok"] {
+  color: #a8dfbd;
+}
+
+.preset-item .use-state[data-state="checking"],
+.use-state[data-state="checking"] {
+  color: #f3d49a;
+}
+
+.preset-item .use-state[data-state="failed"],
+.use-state[data-state="failed"] {
+  color: #f0a3a3;
+}
+
+.domain-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.domain-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.domain-list .link-button,
+.exclusions-body > .link-button {
+  margin: 8px 0 0;
+}
+
+.networks-empty[hidden] {
+  display: none;
 }
 
 .link-button {

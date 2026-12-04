@@ -1,6 +1,6 @@
 
 // Theme: saved in this window's storage; "system" follows macOS light/dark.
-const THEMES = ['system', 'midnight', 'daylight', 'ocean', 'forest', 'graphite'];
+const THEMES = ['system', 'midnight', 'daylight', 'batman', 'deadpool', 'thor', 'ironman', 'spiderman', 'naruto', 'jjk', 'evangelion', 'demonslayer', 'onepiece', 'fallout', 'pacman', 'portal', 'zelda', 'halo'];
 const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 function themeChoice() {
@@ -13,10 +13,24 @@ function applyTheme() {
   document.documentElement.dataset.theme = choice === 'system'
     ? (darkScheme.matches ? 'midnight' : 'daylight')
     : choice;
+
+  const theme = document.documentElement.dataset.theme;
+  const art = THEME_ART[theme] || {};
+
+  document.getElementById('theme-art').innerHTML = art.banner || '';
+  document.getElementById('sidebar-art').innerHTML = art.sidebar || '';
+
+  // The Dock icon is drawn in the theme's colours too.
+  window.appApi.setTheme(theme);
 }
 
 applyTheme();
 darkScheme.addEventListener('change', applyTheme);
+
+// Theme animations stop while the window is hidden; Autopilot keeps running in the menu bar.
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('art-paused', document.hidden);
+});
 
 const elements = {
   appName: document.getElementById('app-name'),
@@ -66,6 +80,17 @@ const elements = {
   customDomainEmpty: document.getElementById('custom-domain-empty'),
   exclusionsUninstall: document.getElementById('exclusions-uninstall'),
   mainContent: document.getElementById('main-content'),
+  welcomeTitle: document.getElementById('welcome-title'),
+  welcomeText: document.getElementById('welcome-text'),
+  welcomeSymbol: document.getElementById('welcome-symbol'),
+  dashboardPage: document.querySelector('.page[data-page="dashboard"]'),
+  vpnTraffic: document.getElementById('vpn-traffic'),
+  trafficPeak: document.getElementById('traffic-peak'),
+  trafficDown: document.getElementById('traffic-down'),
+  trafficUp: document.getElementById('traffic-up'),
+  trafficDownLine: document.getElementById('traffic-down-line'),
+  trafficUpLine: document.getElementById('traffic-up-line'),
+  topbar: document.querySelector('.topbar'),
   pageEyebrow: document.getElementById('page-eyebrow'),
   pageTitle: document.getElementById('page-title'),
   dashboardProfile: document.getElementById('dashboard-profile'),
@@ -134,6 +159,8 @@ function showPage(name) {
   if (name === 'settings') {
     loadSettingsPage();
   }
+
+  updateTrafficGraph();
 }
 
 const exclusionLabels = {
@@ -188,6 +215,9 @@ let lastAutomationActionAt = null;
 // Latest profile state from the main process.
 let profileState = null;
 
+let feedbackTimer = null;
+
+// Messages go away by themselves; problems stay longer so they can be read.
 function showFeedback(message, type = 'info') {
   if (!elements.feedback) {
     return;
@@ -196,6 +226,11 @@ function showFeedback(message, type = 'info') {
   elements.feedback.textContent = message;
   elements.feedback.dataset.type = type;
   elements.feedback.hidden = false;
+
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    elements.feedback.hidden = true;
+  }, type === 'error' || type === 'warning' ? 10000 : 4000);
 }
 
 function hasUsableProfile() {
@@ -285,6 +320,144 @@ function updateSystemStatus() {
   if (elements.systemStatus) {
     elements.systemStatus.dataset.state = state;
   }
+
+  updateWelcome(network);
+  updateTrafficGraph();
+}
+
+// VPN speed graph in the dashboard banner: one sample a second, last minute shown.
+const TRAFFIC_POINTS = 60;
+const traffic = { timer: null, last: null, down: [], up: [] };
+
+function formatRate(bytesPerSecond) {
+  if (bytesPerSecond < 1024) {
+    return `${Math.round(bytesPerSecond)} B/s`;
+  }
+
+  if (bytesPerSecond < 1024 * 1024) {
+    return `${(bytesPerSecond / 1024).toFixed(1)} KB/s`;
+  }
+
+  return `${(bytesPerSecond / 1024 / 1024).toFixed(1)} MB/s`;
+}
+
+/** Runs only while the VPN is on and the dashboard is on screen; otherwise shows the Wi-Fi icon. */
+function updateTrafficGraph() {
+  if (!elements.vpnTraffic) {
+    return;
+  }
+
+  const run = currentVPNStatus === 'connected' && !elements.dashboardPage.hidden && !document.hidden;
+
+  elements.vpnTraffic.hidden = currentVPNStatus !== 'connected';
+  elements.welcomeSymbol.toggleAttribute('hidden', currentVPNStatus === 'connected'); // an <svg>: no .hidden property
+
+  if (run && !traffic.timer) {
+    traffic.timer = setInterval(sampleTraffic, 1000);
+    sampleTraffic();
+  } else if (!run && traffic.timer) {
+    clearInterval(traffic.timer);
+    Object.assign(traffic, { timer: null, last: null, down: [], up: [] });
+    renderTraffic();
+  }
+}
+
+async function sampleTraffic() {
+  let sample = null;
+
+  try {
+    sample = await window.appApi.getVPNTraffic();
+  } catch {
+    return;
+  }
+
+  if (!sample || !traffic.timer) {
+    return;
+  }
+
+  const last = traffic.last;
+  traffic.last = sample;
+
+  if (!last) {
+    return;
+  }
+
+  const seconds = (sample.at - last.at) / 1000;
+
+  // A reconnect resets the counters; count that second as no traffic.
+  traffic.down.push(Math.max(0, (sample.received - last.received) / seconds));
+  traffic.up.push(Math.max(0, (sample.sent - last.sent) / seconds));
+  traffic.down = traffic.down.slice(-TRAFFIC_POINTS);
+  traffic.up = traffic.up.slice(-TRAFFIC_POINTS);
+  renderTraffic();
+}
+
+function renderTraffic() {
+  const peak = Math.max(1024, ...traffic.down, ...traffic.up);
+  const step = 240 / (TRAFFIC_POINTS - 1);
+  // Newest sample at the right edge; the line grows leftwards over the first minute.
+  const points = (values) => values
+    .map((value, index) => {
+      const x = 240 - (values.length - 1 - index) * step;
+      const y = 63 - (value / peak) * 62; // top line (y=1) is the peak
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  elements.trafficDownLine.setAttribute('points', points(traffic.down));
+  elements.trafficUpLine.setAttribute('points', points(traffic.up));
+  setText(elements.trafficPeak, traffic.down.length ? formatRate(peak) : '');
+  setText(elements.trafficDown, traffic.down.length ? formatRate(traffic.down.at(-1)) : 'Measuring...');
+  setText(elements.trafficUp, traffic.up.length ? formatRate(traffic.up.at(-1)) : 'Measuring...');
+}
+
+/** Dashboard banner: what is happening now, and what Autopilot will do about it. */
+function updateWelcome(network) {
+  if (!elements.welcomeTitle) {
+    return;
+  }
+
+  const wifi = currentWiFiState;
+  const rule = automationState?.network;
+  const noWiFi = wifi?.status === 'disconnected' || wifi?.status === 'unavailable';
+  let title = ['Checking', '...'];
+  let text = "Autopilot turns the VPN on and off for you, based on the Wi-Fi network you're on.";
+
+  // "VPN on at Office." / "VPN off, no Wi-Fi."
+  let place = ', checking Wi-Fi...';
+
+  if (wifi?.status === 'connected') {
+    place = wifi.name ? ` at ${network}.` : ' on a new network.';
+  } else if (noWiFi) {
+    place = ', no Wi-Fi.';
+  }
+
+  if (currentVPNStatus === 'connected' || currentVPNStatus === 'disconnected') {
+    title = [currentVPNStatus === 'connected' ? 'VPN on' : 'VPN off', place];
+  } else if (currentVPNStatus === 'connecting' || currentVPNStatus === 'disconnecting') {
+    title = [currentVPNStatus === 'connecting' ? 'VPN connecting' : 'VPN disconnecting', '...'];
+  }
+
+  if (providerState && !providerState.available) {
+    title = [`${providerState.name} `, "isn't installed."];
+    text = 'Autopilot controls the VPN through it. Install it from openvpn.net, then come back here.';
+  } else if (automationState?.status === 'off') {
+    text = 'Automation is off, so the VPN only changes when you click Connect or Disconnect.';
+  } else if (automationState?.status === 'paused') {
+    text = 'You changed the VPN yourself, so Autopilot leaves it alone until you change networks or click Resume.';
+  } else if (noWiFi) {
+    text = 'Autopilot acts again when you join a Wi-Fi network.';
+  } else if (rule?.autoConnect) {
+    text = ''; // The headline already says it: VPN on at this network.
+  } else if (rule) {
+    text = `${rule.name} is set to stay off the VPN, so Autopilot keeps it off here.`;
+  } else if (wifi?.networkId) {
+    text = "This network isn't saved, so Autopilot keeps the VPN off here. Save it in Wi-Fi Rules to change that.";
+  }
+
+  elements.welcomeTitle.replaceChildren(title[0], createElement('span', '', title[1]));
+  setText(elements.welcomeText, text);
+  elements.welcomeText.hidden = !text;
 }
 
 function updateProvider(state) {
@@ -1440,6 +1613,10 @@ function initializeEventListeners() {
   elements.openAtLogin?.addEventListener('change', setOpenAtLogin);
   elements.ovpnApply?.addEventListener('click', applyOpenVPNRecommended);
   elements.showLog?.addEventListener('click', () => window.appApi.showLogFile());
+  document.addEventListener('visibilitychange', updateTrafficGraph);
+  elements.mainContent?.addEventListener('scroll', () => {
+    elements.topbar.classList.toggle('scrolled', elements.mainContent.scrollTop > 0);
+  });
   elements.viewLog?.addEventListener('click', toggleLogViewer);
   elements.logRefresh?.addEventListener('click', loadLog);
   elements.helperReinstall?.addEventListener('click', reinstallHelper);

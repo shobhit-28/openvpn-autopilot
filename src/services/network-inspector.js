@@ -64,7 +64,35 @@ function parseRoutes(output, tunnelInterfaces) {
     }));
 }
 
+/**
+ * Total bytes received and sent on the given interfaces, from `netstat -ibn`.
+ * Only each interface's <Link#> line is counted (the others repeat it). Its
+ * Address column is empty, so the counters are read from the end of the line:
+ * ... Ibytes Opkts Oerrs Obytes Coll.
+ */
+function parseTraffic(output, interfaces) {
+  const wanted = new Set(interfaces);
+  const totals = { received: 0, sent: 0 };
+
+  output.split('\n').forEach((line) => {
+    const parts = line.trim().split(/\s+/);
+
+    if (wanted.has(parts[0]) && parts[2]?.startsWith('<Link#')) {
+      totals.received += Number(parts[parts.length - 5]) || 0;
+      totals.sent += Number(parts[parts.length - 2]) || 0;
+    }
+  });
+
+  return totals;
+}
+
 class NetworkInspector {
+  /** Byte totals of the VPN interfaces, for the speed graph. */
+  async readTraffic(interfaces) {
+    const { stdout } = await execute('/usr/sbin/netstat', ['-ibn']);
+    return parseTraffic(stdout, interfaces);
+  }
+
   async inspect() {
     const [interfaceResult, ipv4Result, ipv6Result] = await Promise.all([
       execute('/sbin/ifconfig', ['-l']),
@@ -94,3 +122,4 @@ class NetworkInspector {
 }
 
 module.exports = NetworkInspector;
+module.exports.parseTraffic = parseTraffic;

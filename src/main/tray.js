@@ -1,5 +1,5 @@
 const path = require('path');
-const { Tray, Menu, nativeImage, app, dialog } = require('electron');
+const { Tray, Menu, nativeImage, nativeTheme, app, dialog } = require('electron');
 const { createLogger } = require('../utils/logger');
 const loginItem = require('./login-item');
 
@@ -15,11 +15,14 @@ const VPN_LABELS = {
 
 let tray = null;
 
-/** Black-on-transparent images; macOS recolours them for the menu bar. */
-function icon(name) {
-  const image = nativeImage.createFromPath(path.join(ICONS, `tray-${name}Template.png`));
-  image.setTemplateImage(true);
-  return image;
+/**
+ * Shield, Wi-Fi, globe and the lines joining them, all in one colour: green while
+ * the VPN is connected, red otherwise, amber while automation is paused. Not a
+ * template image, so the light or dark version is picked to match the menu bar.
+ */
+function icon(state) {
+  const look = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  return nativeImage.createFromPath(path.join(ICONS, `tray-${state}-${look}.png`));
 }
 
 /**
@@ -102,6 +105,7 @@ function createTray({ controller, vpnMonitor, wifiMonitor, automation, exclusion
   [vpnMonitor, wifiMonitor, automation, exclusions].forEach((source) => {
     source.on('state-changed', update);
   });
+  nativeTheme.on('updated', update);
 
   update();
   return tray;

@@ -17,7 +17,7 @@ class VPNMonitor extends EventEmitter {
     };
     this.pendingOperation = null;
     this.timer = null;
-    this.refreshing = false;
+    this.refreshing = null;
   }
 
   getState() {
@@ -59,13 +59,18 @@ class VPNMonitor extends EventEmitter {
     return this.setState('unknown', message || 'VPN operation failed');
   }
 
-  async refresh() {
-    if (this.refreshing) {
-      return this.state;
+  /** Callers that arrive while a check runs get that check's result, not the old state. */
+  refresh() {
+    if (!this.refreshing) {
+      this.refreshing = this.check().finally(() => {
+        this.refreshing = null;
+      });
     }
 
-    this.refreshing = true;
+    return this.refreshing;
+  }
 
+  async check() {
     try {
       const network = await this.inspector.inspect();
       const hasVPNRoutes = network.hasVPNRoutes;
@@ -118,8 +123,6 @@ class VPNMonitor extends EventEmitter {
         'unknown',
         error.message || 'Unable to inspect macOS network state'
       );
-    } finally {
-      this.refreshing = false;
     }
   }
 

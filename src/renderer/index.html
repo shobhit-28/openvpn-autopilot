@@ -11,8 +11,9 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
+      <div class="sidebar-art" id="sidebar-art" aria-hidden="true"></div>
       <div class="brand">
-        <div class="brand-icon">A</div>
+        <img class="brand-icon" src="../../resources/icons/themes/midnight.svg" alt="">
         <div>
           <h2>Autopilot</h2>
           <span>VPN Manager</span>
@@ -70,12 +71,34 @@
       <!-- Dashboard ---------------------------------------------------------->
       <div class="page" data-page="dashboard">
         <section class="welcome-section">
+          <div class="theme-art" id="theme-art" aria-hidden="true"></div>
           <div>
-            <div class="eyebrow">YOUR NETWORK, YOUR RULES</div>
-            <h2>VPN management, <span>on autopilot.</span></h2>
-            <p>Manage your VPN connections and automate them based on the Wi-Fi network you're connected to.</p>
+            <div class="eyebrow">RIGHT NOW</div>
+            <h2 id="welcome-title">Checking<span>...</span></h2>
+            <p id="welcome-text">Autopilot turns the VPN on and off for you, based on the Wi-Fi network you're on.</p>
           </div>
-          <div class="welcome-symbol">⌁</div>
+          <div class="vpn-traffic" id="vpn-traffic" hidden>
+            <div class="traffic-graph">
+              <span class="traffic-peak" id="traffic-peak"></span>
+              <svg viewBox="0 0 240 64" preserveAspectRatio="none" aria-hidden="true">
+                <line class="traffic-base" x1="0" y1="0.5" x2="240" y2="0.5"/>
+                <line class="traffic-grid" x1="0" y1="32" x2="240" y2="32"/>
+                <line class="traffic-base" x1="0" y1="63.5" x2="240" y2="63.5"/>
+                <polyline class="traffic-down" id="traffic-down-line" points=""/>
+                <polyline class="traffic-up" id="traffic-up-line" points=""/>
+              </svg>
+            </div>
+            <div class="traffic-rates" aria-live="off">
+              <span class="traffic-down-rate">↓ <span id="traffic-down">-</span></span>
+              <span class="traffic-up-rate">↑ <span id="traffic-up">-</span></span>
+            </div>
+          </div>
+          <svg class="welcome-symbol" id="welcome-symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 8.5a15 15 0 0 1 20 0"/>
+            <path d="M5.5 12.5a10 10 0 0 1 13 0"/>
+            <path d="M9 16.3a5 5 0 0 1 6 0"/>
+            <circle cx="12" cy="19.6" r="1.1"/>
+          </svg>
         </section>
 
         <section class="section-heading">
@@ -328,37 +351,109 @@
         <section class="settings-section">
           <h3>Appearance</h3>
           <p>Choose how Autopilot looks.</p>
-          <div class="theme-grid" id="theme-options">
-            <label class="theme-option">
-              <input type="radio" name="theme" value="system">
-              <span class="theme-swatch swatch-system"></span>
-              <span>Match macOS</span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="midnight">
-              <span class="theme-swatch swatch-midnight"></span>
-              <span>Midnight</span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="daylight">
-              <span class="theme-swatch swatch-daylight"></span>
-              <span>Daylight</span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="ocean">
-              <span class="theme-swatch swatch-ocean"></span>
-              <span>Ocean</span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="forest">
-              <span class="theme-swatch swatch-forest"></span>
-              <span>Forest</span>
-            </label>
-            <label class="theme-option">
-              <input type="radio" name="theme" value="graphite">
-              <span class="theme-swatch swatch-graphite"></span>
-              <span>Graphite</span>
-            </label>
+          <div class="theme-groups" id="theme-options">
+            <h4>Classic</h4>
+            <div class="theme-grid">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="system">
+                <span class="theme-logo swatch-system"></span>
+                <span>Match macOS</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="midnight">
+                <img class="theme-logo" src="../../resources/icons/themes/midnight.svg" alt="">
+                <span>Midnight</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="daylight">
+                <img class="theme-logo" src="../../resources/icons/themes/daylight.svg" alt="">
+                <span>Daylight</span>
+              </label>
+            </div>
+            <h4>Heroes</h4>
+            <div class="theme-grid">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="batman">
+                <img class="theme-logo" src="../../resources/icons/themes/batman.svg" alt="">
+                <span>Batman</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="deadpool">
+                <img class="theme-logo" src="../../resources/icons/themes/deadpool.svg" alt="">
+                <span>Deadpool</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="thor">
+                <img class="theme-logo" src="../../resources/icons/themes/thor.svg" alt="">
+                <span>Thor</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="ironman">
+                <img class="theme-logo" src="../../resources/icons/themes/ironman.svg" alt="">
+                <span>Iron Man</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="spiderman">
+                <img class="theme-logo" src="../../resources/icons/themes/spiderman.svg" alt="">
+                <span>Spider-Man</span>
+              </label>
+            </div>
+            <h4>Anime</h4>
+            <div class="theme-grid">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="naruto">
+                <img class="theme-logo" src="../../resources/icons/themes/naruto.svg" alt="">
+                <span>Naruto</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="jjk">
+                <img class="theme-logo" src="../../resources/icons/themes/jjk.svg" alt="">
+                <span>Jujutsu Kaisen</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="evangelion">
+                <img class="theme-logo" src="../../resources/icons/themes/evangelion.svg" alt="">
+                <span>Evangelion</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="demonslayer">
+                <img class="theme-logo" src="../../resources/icons/themes/demonslayer.svg" alt="">
+                <span>Demon Slayer</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="onepiece">
+                <img class="theme-logo" src="../../resources/icons/themes/onepiece.svg" alt="">
+                <span>One Piece</span>
+              </label>
+            </div>
+            <h4>Games</h4>
+            <div class="theme-grid">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="fallout">
+                <img class="theme-logo" src="../../resources/icons/themes/fallout.svg" alt="">
+                <span>Fallout</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="pacman">
+                <img class="theme-logo" src="../../resources/icons/themes/pacman.svg" alt="">
+                <span>Pac-Man</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="portal">
+                <img class="theme-logo" src="../../resources/icons/themes/portal.svg" alt="">
+                <span>Portal</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="zelda">
+                <img class="theme-logo" src="../../resources/icons/themes/zelda.svg" alt="">
+                <span>Zelda</span>
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="halo">
+                <img class="theme-logo" src="../../resources/icons/themes/halo.svg" alt="">
+                <span>Halo</span>
+              </label>
+            </div>
           </div>
         </section>
 
@@ -446,6 +541,7 @@
     </main>
   </div>
 
+  <script src="./theme-art.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

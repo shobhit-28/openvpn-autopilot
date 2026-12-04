@@ -4,6 +4,27 @@ const path = require('path');
 let mainWindow;
 let quitting = false;
 
+// The Dock icon follows the app theme; the bundle's own icon is the Midnight one.
+const THEME_ICONS = ['midnight', 'daylight', 'batman', 'deadpool', 'thor', 'ironman', 'spiderman', 'naruto', 'jjk', 'evangelion', 'demonslayer', 'onepiece', 'fallout', 'pacman', 'portal', 'zelda', 'halo'];
+let dockTheme = 'midnight';
+
+function dockIcon() {
+  return path.join(__dirname, '../../resources/icons/themes', `${dockTheme}.png`);
+}
+
+/** Switches the Dock icon to the given theme's logo. */
+function setDockTheme(theme) {
+  if (!THEME_ICONS.includes(theme)) {
+    return;
+  }
+
+  dockTheme = theme;
+
+  if (app.dock?.isVisible()) {
+    app.dock.setIcon(dockIcon());
+  }
+}
+
 // Closing the window only hides it: Autopilot keeps working from the menu bar.
 app.on('before-quit', () => {
   quitting = true;
@@ -45,7 +66,9 @@ function createWindow({ show = true } = {}) {
 
   // No Dock icon while only the menu-bar icon is showing.
   mainWindow.on('hide', () => app.dock?.hide());
-  mainWindow.on('show', () => app.dock?.show());
+  mainWindow.on('show', () => {
+    app.dock?.show().then(() => app.dock.setIcon(dockIcon()));
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -67,5 +90,6 @@ function showWindow() {
 
 module.exports = {
   createWindow,
-  showWindow
+  showWindow,
+  setDockTheme
 };

@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('appApi', {
   // Status
   getProviderStatus: () => ipcRenderer.invoke('provider:get-status'),
   getVPNStatus: () => ipcRenderer.invoke('vpn:get-status'),
+  getVPNTraffic: () => ipcRenderer.invoke('vpn:get-traffic'),
   getWiFiStatus: () => ipcRenderer.invoke('wifi:get-status'),
 
   // Manual VPN control
@@ -54,6 +55,7 @@ contextBridge.exposeInMainWorld('appApi', {
   getPreferences: () => ipcRenderer.invoke('app:get-preferences'),
   setOpenAtLogin: (enabled) => ipcRenderer.invoke('app:set-open-at-login', enabled),
   showLogFile: () => ipcRenderer.invoke('app:show-log'),
+  setTheme: (theme) => ipcRenderer.invoke('app:set-theme', theme),
   readLog: () => ipcRenderer.invoke('app:read-log'),
   resetApp: () => ipcRenderer.invoke('app:reset'),
   getOpenVPNSettings: () => ipcRenderer.invoke('openvpn:get-settings'),

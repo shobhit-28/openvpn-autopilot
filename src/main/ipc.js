@@ -14,7 +14,7 @@ const PrivilegedHelper = require('../services/privileged-helper');
 const ExclusionManager = require('../services/exclusions');
 const { configureLogger, getLogFile } = require('../utils/logger');
 const { createTray } = require('./tray');
-const { showWindow } = require('./window');
+const { showWindow, setDockTheme } = require('./window');
 const loginItem = require('./login-item');
 
 const userData = app.getPath('userData');
@@ -152,6 +152,16 @@ function registerIpcHandlers() {
 
   // Status
   ipcMain.handle('vpn:get-status', () => vpnMonitor.refresh());
+  // Byte totals of the VPN tunnel; null when it is not connected.
+  ipcMain.handle('vpn:get-traffic', async () => {
+    const { status, network } = vpnMonitor.getState();
+
+    if (status !== 'connected' || !network?.activeInterfaces?.length) {
+      return null;
+    }
+
+    return { at: Date.now(), ...(await vpnMonitor.inspector.readTraffic(network.activeInterfaces)) };
+  });
   ipcMain.handle('wifi:get-status', () => wifiMonitor.refresh());
 
   // Networks and rules
@@ -207,6 +217,7 @@ function registerIpcHandlers() {
     return preferences();
   });
   ipcMain.handle('app:show-log', () => shell.showItemInFolder(getLogFile()));
+  ipcMain.handle('app:set-theme', (_, theme) => setDockTheme(theme));
   // The latest entries of the same file, for the viewer on the Settings page.
   ipcMain.handle('app:read-log', async () => {
     let text = '';

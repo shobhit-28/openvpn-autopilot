@@ -98,106 +98,680 @@ html[data-theme="daylight"] {
   --danger-hover: #f9dde0;
 }
 
-html[data-theme="ocean"] {
-  --text: #e3edf5;
-  --bg: #08111a;
-  --sidebar-bg: #0a1520;
-  --panel: #0e1a26;
-  --surface: #112030;
-  --input-bg: #0a1520;
-  --border: #1d2e40;
-  --muted: #7f93a8;
-  --label: #6d8196;
-  --nav-text: #8ea2b6;
-  --nav-active-text: #dff3ff;
-  --nav-active-bg: #12293b;
-  --accent: #38bdf8;
-  --accent-soft: #7dd3fc;
-  --accent-soft-hover: #a5e3fd;
-  --accent-text: #7dd3fc;
-  --on-accent: #06141f;
-  --badge-text: #b0c2d3;
-  --dot-neutral: #7f93a8;
-  --secondary-text: #c6d4e1;
-  --secondary-bg: #13212f;
-  --secondary-hover: #1a2c3d;
-  --toggle-off: #22364a;
-  --knob: #c6d4e1;
-  --tint-bg: #0f2638;
-  --tint-border: #1f4561;
-  --welcome-end: #0c1825;
-  --welcome-text: #9cb2c6;
-  --scroll: #23384d;
-  --scroll-hover: #36536f;
-  --footer-text: #5d7186;
-}
-
-html[data-theme="forest"] {
-  --text: #e4efe7;
-  --bg: #0a110d;
-  --sidebar-bg: #0c1510;
-  --panel: #101a14;
-  --surface: #132018;
-  --input-bg: #0b140f;
-  --border: #1f2e24;
-  --muted: #82958a;
-  --label: #6f8277;
-  --nav-text: #91a597;
-  --nav-active-text: #e2f7e8;
-  --nav-active-bg: #15291c;
-  --accent: #4ade80;
-  --accent-soft: #86efac;
-  --accent-soft-hover: #a7f3c2;
-  --accent-text: #86efac;
-  --on-accent: #07160d;
-  --badge-text: #b3c6b9;
-  --dot-neutral: #82958a;
-  --secondary-text: #c8d6cc;
-  --secondary-bg: #142019;
-  --secondary-hover: #1b2a21;
-  --toggle-off: #24372b;
-  --knob: #c8d6cc;
-  --tint-bg: #12291b;
-  --tint-border: #23492f;
-  --welcome-end: #0e1912;
-  --welcome-text: #9fb5a6;
-  --scroll: #263a2d;
-  --scroll-hover: #3a5544;
-  --footer-text: #61756a;
-}
-
-html[data-theme="graphite"] {
-  --text: #ececef;
-  --bg: #111113;
-  --sidebar-bg: #151517;
-  --panel: #1a1a1d;
-  --surface: #1e1e21;
-  --input-bg: #141416;
-  --border: #2c2c31;
-  --muted: #8e8e96;
-  --label: #7c7c84;
-  --nav-text: #a0a0a8;
-  --nav-active-text: #f2f2f4;
-  --nav-active-bg: #26262b;
-  --accent: #d4d4d8;
-  --accent-soft: #e4e4e7;
-  --accent-soft-hover: #f4f4f5;
-  --accent-text: #e4e4e7;
-  --on-accent: #111113;
-  --badge-text: #c0c0c6;
-  --dot-neutral: #8e8e96;
+/* Batman: black and signal yellow; warnings turn orange so they differ from the accent. */
+html[data-theme="batman"] {
+  --text: #ecebe6;
+  --bg: #0a0a0b;
+  --sidebar-bg: #0d0d0f;
+  --panel: #121214;
+  --surface: #151518;
+  --input-bg: #0c0c0e;
+  --border: #26262b;
+  --muted: #8a8a93;
+  --label: #77777f;
+  --nav-text: #9a9aa3;
+  --nav-active-text: #fff3c4;
+  --nav-active-bg: #2a2410;
+  --accent: #f5c518;
+  --accent-soft: #ffd84d;
+  --accent-soft-hover: #ffe27a;
+  --accent-text: #ffd23f;
+  --on-accent: #111111;
+  --badge-text: #c0c0c8;
+  --dot-neutral: #8a8a93;
   --secondary-text: #d0d0d6;
-  --secondary-bg: #222226;
-  --secondary-hover: #2a2a2f;
-  --toggle-off: #34343a;
+  --secondary-bg: #1c1c20;
+  --secondary-hover: #26262b;
+  --toggle-off: #2e2e34;
   --knob: #d0d0d6;
-  --tint-bg: #232327;
-  --tint-border: #38383e;
-  --welcome-end: #18181b;
-  --welcome-text: #a8a8b0;
-  --scroll: #3a3a40;
+  --tint-bg: #1f1a08;
+  --tint-border: #3d3412;
+  --welcome-end: #111113;
+  --welcome-text: #a8a59a;
+  --scroll: #34343a;
   --scroll-hover: #55555c;
   --footer-text: #6e6e76;
+  --ok-text: #a8dfbd;
+  --ok-border: #294c3a;
+  --ok-bg: #14251c;
+  --warn-text: #ffa35c;
+  --warn-border: #5c3a1c;
+  --warn-bg: #2a1a0c;
+  --danger-text: #f3a2a2;
+  --danger-border: #633b43;
+  --danger-bg: #2d191e;
+  --danger-hover: #3b2229;
+}
+
+/* Naruto: navy and orange; warnings turn yellow so they differ from the accent. */
+html[data-theme="naruto"] {
+  --text: #e6ebf5;
+  --bg: #0a0f1a;
+  --sidebar-bg: #0c1220;
+  --panel: #101827;
+  --surface: #131c2d;
+  --input-bg: #0b111d;
+  --border: #22304a;
+  --muted: #8592ab;
+  --label: #71809b;
+  --nav-text: #95a3bd;
+  --nav-active-text: #ffe6d1;
+  --nav-active-bg: #2b1d14;
+  --accent: #ff7a1a;
+  --accent-soft: #ff9a4d;
+  --accent-soft-hover: #ffb377;
+  --accent-text: #ffa060;
+  --on-accent: #1a0d02;
+  --badge-text: #b7c2d6;
+  --dot-neutral: #8592ab;
+  --secondary-text: #c9d2e3;
+  --secondary-bg: #172136;
+  --secondary-hover: #1f2b44;
+  --toggle-off: #26344f;
+  --knob: #c9d2e3;
+  --tint-bg: #2a1a10;
+  --tint-border: #4a2c17;
+  --welcome-end: #0f1626;
+  --welcome-text: #a9b2c4;
+  --scroll: #283754;
+  --scroll-hover: #3d5078;
+  --footer-text: #63718c;
+  --ok-text: #a8dfbd;
+  --ok-border: #294c3a;
+  --ok-bg: #14251c;
+  --warn-text: #f5dc6a;
+  --warn-border: #5a5226;
+  --warn-bg: #262312;
+  --danger-text: #f3a2a2;
+  --danger-border: #633b43;
+  --danger-bg: #2d191e;
+  --danger-hover: #3b2229;
+}
+
+/* Fallout: green phosphor terminal; "connected" turns cyan so it differs from the accent. */
+html[data-theme="fallout"] {
+  --text: #b8f5b8;
+  --bg: #050a05;
+  --sidebar-bg: #071007;
+  --panel: #0a140a;
+  --surface: #0d180d;
+  --input-bg: #061006;
+  --border: #1b3a1b;
+  --muted: #5f9a5f;
+  --label: #4f854f;
+  --nav-text: #6fb86f;
+  --nav-active-text: #b6ffb0;
+  --nav-active-bg: #0f2a0f;
+  --accent: #3dff6e;
+  --accent-soft: #7dff9c;
+  --accent-soft-hover: #a5ffbb;
+  --accent-text: #6dff8f;
+  --on-accent: #031203;
+  --badge-text: #8fd48f;
+  --dot-neutral: #5f9a5f;
+  --secondary-text: #a8e8a8;
+  --secondary-bg: #0f1f0f;
+  --secondary-hover: #153015;
+  --toggle-off: #1a331a;
+  --knob: #a8e8a8;
+  --tint-bg: #0b200d;
+  --tint-border: #1d4a22;
+  --welcome-end: #081208;
+  --welcome-text: #7fc27f;
+  --scroll: #1d3a1d;
+  --scroll-hover: #2e5a2e;
+  --footer-text: #4a7a4a;
+  --ok-text: #9ffcff;
+  --ok-border: #1c4a4c;
+  --ok-bg: #0a2224;
+  --warn-text: #ffc65c;
+  --warn-border: #5a4520;
+  --warn-bg: #261d0c;
+  --danger-text: #ff7a6b;
+  --danger-border: #5e2a24;
+  --danger-bg: #2a110e;
+  --danger-hover: #3a1814;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Deadpool: black and red; errors turn magenta so they differ from the accent. */
+html[data-theme="deadpool"] {
+  --text: #eadbdc;
+  --bg: #0d0708;
+  --sidebar-bg: #110a0b;
+  --panel: #150f10;
+  --surface: #191214;
+  --input-bg: #0f090a;
+  --border: #2c2526;
+  --muted: #8a7f80;
+  --label: #796e70;
+  --nav-text: #988c8d;
+  --nav-active-text: #fadde0;
+  --nav-active-bg: #2f0b0e;
+  --accent: #e11d2e;
+  --accent-soft: #e85662;
+  --accent-soft-hover: #ee7c86;
+  --accent-text: #ea616d;
+  --on-accent: #ffffff;
+  --badge-text: #baadae;
+  --dot-neutral: #8a7f80;
+  --secondary-text: #cdbfc0;
+  --secondary-bg: #1e1718;
+  --secondary-hover: #272021;
+  --toggle-off: #332c2d;
+  --knob: #cdbfc0;
+  --tint-bg: #260a0d;
+  --tint-border: #480d13;
+  --welcome-end: #140e0f;
+  --welcome-text: #a79a9b;
+  --scroll: #362e2f;
+  --scroll-hover: #554c4d;
+  --footer-text: #685e5f;
+  --ok-text: #a8dfbd;
+  --ok-border: #3f4c42;
+  --ok-bg: #20211e;
+  --warn-text: #f3d49a;
+  --warn-border: #574937;
+  --warn-bg: #29201a;
+  --danger-text: #f78fe0;
+  --danger-border: #58334d;
+  --danger-bg: #291722;
+  --danger-hover: #3c2233;
+}
+
+/* Thor: storm navy and electric blue. */
+html[data-theme="thor"] {
+  --text: #dee3eb;
+  --bg: #070b16;
+  --sidebar-bg: #0b0f19;
+  --panel: #0f131e;
+  --surface: #131722;
+  --input-bg: #090d18;
+  --border: #252a34;
+  --muted: #81858f;
+  --label: #70757e;
+  --nav-text: #8f939d;
+  --nav-active-text: #e5effd;
+  --nav-active-bg: #132139;
+  --accent: #4f94f0;
+  --accent-soft: #7baff4;
+  --accent-soft-hover: #99c1f6;
+  --accent-text: #84b4f4;
+  --on-accent: #04070d;
+  --badge-text: #afb4bd;
+  --dot-neutral: #81858f;
+  --secondary-text: #c2c7d0;
+  --secondary-bg: #171b26;
+  --secondary-hover: #212530;
+  --toggle-off: #2c313b;
+  --knob: #c2c7d0;
+  --tint-bg: #101b30;
+  --tint-border: #1b3153;
+  --welcome-end: #0e121d;
+  --welcome-text: #9da1aa;
+  --scroll: #2f333d;
+  --scroll-hover: #4d525c;
+  --footer-text: #60646e;
+  --ok-text: #a8dfbd;
+  --ok-border: #3b4f4b;
+  --ok-bg: #1a242a;
+  --warn-text: #f3d49a;
+  --warn-border: #534b40;
+  --warn-bg: #232326;
+  --danger-text: #f3a2a2;
+  --danger-border: #533b43;
+  --danger-bg: #231d27;
+  --danger-hover: #362932;
+}
+
+/* Iron Man: dark crimson and gold; warnings turn orange so they differ from the accent. */
+html[data-theme="ironman"] {
+  --text: #ebe5d9;
+  --bg: #100506;
+  --sidebar-bg: #140909;
+  --panel: #180e0e;
+  --surface: #1c1111;
+  --input-bg: #120708;
+  --border: #2f2524;
+  --muted: #8c847d;
+  --label: #7b736d;
+  --nav-text: #9a938b;
+  --nav-active-text: #fef4d9;
+  --nav-active-bg: #352105;
+  --accent: #f5b301;
+  --accent-soft: #f8c640;
+  --accent-soft-hover: #f9d36c;
+  --accent-text: #f8ca4d;
+  --on-accent: #0a0304;
+  --badge-text: #bbb5ab;
+  --dot-neutral: #8c847d;
+  --secondary-text: #cec8bd;
+  --secondary-bg: #211616;
+  --secondary-hover: #2a201f;
+  --toggle-off: #362c2b;
+  --knob: #cec8bd;
+  --tint-bg: #2b1a05;
+  --tint-border: #503605;
+  --welcome-end: #170c0d;
+  --welcome-text: #a8a199;
+  --scroll: #382e2d;
+  --scroll-hover: #574e4b;
+  --footer-text: #6a625d;
+  --ok-text: #a8dfbd;
+  --ok-border: #414b41;
+  --ok-bg: #221f1c;
+  --warn-text: #ffa35c;
+  --warn-border: #5c3822;
+  --warn-bg: #2d1810;
+  --danger-text: #f3a2a2;
+  --danger-border: #593738;
+  --danger-bg: #2b1819;
+  --danger-hover: #3d2425;
+}
+
+/* Spider-Man: navy and red; errors turn magenta so they differ from the accent. */
+html[data-theme="spiderman"] {
+  --text: #e9dddf;
+  --bg: #080b1a;
+  --sidebar-bg: #0c0e1d;
+  --panel: #111321;
+  --surface: #141625;
+  --input-bg: #0a0d1c;
+  --border: #282936;
+  --muted: #878289;
+  --label: #76727a;
+  --nav-text: #968f96;
+  --nav-active-text: #fbe0e2;
+  --nav-active-bg: #2b1120;
+  --accent: #e23240;
+  --accent-soft: #e96570;
+  --accent-soft-hover: #ee8890;
+  --accent-text: #eb7079;
+  --on-accent: #ffffff;
+  --badge-text: #b8afb4;
+  --dot-neutral: #878289;
+  --secondary-text: #ccc1c5;
+  --secondary-bg: #191b29;
+  --secondary-hover: #232432;
+  --toggle-off: #2f2f3c;
+  --knob: #ccc1c5;
+  --tint-bg: #22101f;
+  --tint-border: #451625;
+  --welcome-end: #0f1220;
+  --welcome-text: #a59da3;
+  --scroll: #32323e;
+  --scroll-hover: #524f5a;
+  --footer-text: #65626b;
+  --ok-text: #a8dfbd;
+  --ok-border: #3b4f4e;
+  --ok-bg: #1b242e;
+  --warn-text: #f3d49a;
+  --warn-border: #534b43;
+  --warn-bg: #242329;
+  --danger-text: #f78fe0;
+  --danger-border: #543559;
+  --danger-bg: #251b32;
+  --danger-hover: #382542;
+}
+
+/* Jujutsu Kaisen: black and ice blue. */
+html[data-theme="jjk"] {
+  --text: #e2e7ec;
+  --bg: #06070d;
+  --sidebar-bg: #0a0b11;
+  --panel: #0e1015;
+  --surface: #121319;
+  --input-bg: #08090f;
+  --border: #25272c;
+  --muted: #82858b;
+  --label: #72747a;
+  --nav-text: #919499;
+  --nav-active-text: #ebf6ff;
+  --nav-active-bg: #192534;
+  --accent: #7cc4ff;
+  --accent-soft: #9dd3ff;
+  --accent-soft-hover: #b3ddff;
+  --accent-text: #a3d6ff;
+  --on-accent: #040408;
+  --badge-text: #b2b6bb;
+  --dot-neutral: #82858b;
+  --secondary-text: #c5c9cf;
+  --secondary-bg: #17181e;
+  --secondary-hover: #202228;
+  --toggle-off: #2c2e34;
+  --knob: #c5c9cf;
+  --tint-bg: #141e2a;
+  --tint-border: #273c51;
+  --welcome-end: #0d0e14;
+  --welcome-text: #9fa3a8;
+  --scroll: #2f3036;
+  --scroll-hover: #4e5056;
+  --footer-text: #616369;
+  --ok-text: #a8dfbd;
+  --ok-border: #3a4c45;
+  --ok-bg: #192122;
+  --warn-text: #f3d49a;
+  --warn-border: #52493a;
+  --warn-bg: #22201e;
+  --danger-text: #f3a2a2;
+  --danger-border: #52393d;
+  --danger-bg: #221a1f;
+  --danger-hover: #35262b;
+}
+
+/* Evangelion: deep purple and neon lime; "connected" turns cyan so it differs from the accent. */
+html[data-theme="evangelion"] {
+  --text: #e4eade;
+  --bg: #0e0819;
+  --sidebar-bg: #110c1c;
+  --panel: #161120;
+  --surface: #1a1424;
+  --input-bg: #100a1b;
+  --border: #2c2835;
+  --muted: #878888;
+  --label: #777779;
+  --nav-text: #959795;
+  --nav-active-text: #f0fde1;
+  --nav-active-bg: #252d1e;
+  --accent: #9cf03a;
+  --accent-soft: #b5f46b;
+  --accent-soft-hover: #c6f68d;
+  --accent-text: #baf475;
+  --on-accent: #08050f;
+  --badge-text: #b6b9b3;
+  --dot-neutral: #878888;
+  --secondary-text: #c8cdc4;
+  --secondary-bg: #1e1928;
+  --secondary-hover: #282331;
+  --toggle-off: #332f3b;
+  --knob: #c8cdc4;
+  --tint-bg: #1f241d;
+  --tint-border: #364922;
+  --welcome-end: #150f1f;
+  --welcome-text: #a3a5a2;
+  --scroll: #36323d;
+  --scroll-hover: #545259;
+  --footer-text: #67656a;
+  --ok-text: #9ffcff;
+  --ok-border: #3c5663;
+  --ok-bg: #1f2535;
+  --warn-text: #f3d49a;
+  --warn-border: #574942;
+  --warn-bg: #292028;
+  --danger-text: #f3a2a2;
+  --danger-border: #573945;
+  --danger-bg: #291a29;
+  --danger-hover: #3c2734;
+}
+
+/* Demon Slayer: dark green and jade; "connected" turns cyan so it differs from the accent. */
+html[data-theme="demonslayer"] {
+  --text: #dce8e4;
+  --bg: #060d0a;
+  --sidebar-bg: #09110e;
+  --panel: #0e1512;
+  --surface: #121916;
+  --input-bg: #080f0c;
+  --border: #242c29;
+  --muted: #7f8985;
+  --label: #6f7875;
+  --nav-text: #8d9793;
+  --nav-active-text: #e1f8f0;
+  --nav-active-bg: #0d2d21;
+  --accent: #34d399;
+  --accent-soft: #67deb2;
+  --accent-soft-hover: #89e5c4;
+  --accent-text: #71e0b8;
+  --on-accent: #040806;
+  --badge-text: #aeb8b5;
+  --dot-neutral: #7f8985;
+  --secondary-text: #c0cbc8;
+  --secondary-bg: #161e1b;
+  --secondary-hover: #202724;
+  --toggle-off: #2b3330;
+  --knob: #c0cbc8;
+  --tint-bg: #0c251b;
+  --tint-border: #134432;
+  --welcome-end: #0d1411;
+  --welcome-text: #9ba5a2;
+  --scroll: #2e3532;
+  --scroll-hover: #4c5451;
+  --footer-text: #5f6764;
+  --ok-text: #9ffcff;
+  --ok-border: #375958;
+  --ok-bg: #182a27;
+  --warn-text: #f3d49a;
+  --warn-border: #524d38;
+  --warn-bg: #22251b;
+  --danger-text: #f3a2a2;
+  --danger-border: #523d3b;
+  --danger-bg: #221f1c;
+  --danger-hover: #352b28;
+}
+
+/* One Piece: deep sea blue and red; errors turn magenta so they differ from the accent. */
+html[data-theme="onepiece"] {
+  --text: #e9dddf;
+  --bg: #05111c;
+  --sidebar-bg: #09141f;
+  --panel: #0e1923;
+  --surface: #111c27;
+  --input-bg: #07131e;
+  --border: #252e38;
+  --muted: #86848a;
+  --label: #75757b;
+  --nav-text: #959297;
+  --nav-active-text: #fbe1e3;
+  --nav-active-bg: #291723;
+  --accent: #e63946;
+  --accent-soft: #ec6a74;
+  --accent-soft-hover: #f08c94;
+  --accent-text: #ee747e;
+  --on-accent: #ffffff;
+  --badge-text: #b8b1b5;
+  --dot-neutral: #86848a;
+  --secondary-text: #cbc3c6;
+  --secondary-bg: #16212b;
+  --secondary-hover: #202933;
+  --toggle-off: #2d353e;
+  --knob: #cbc3c6;
+  --tint-bg: #201621;
+  --tint-border: #441c28;
+  --welcome-end: #0c1822;
+  --welcome-text: #a49fa4;
+  --scroll: #2f3740;
+  --scroll-hover: #4f545c;
+  --footer-text: #63656d;
+  --ok-text: #a8dfbd;
+  --ok-border: #395350;
+  --ok-bg: #192a2f;
+  --warn-text: #f3d49a;
+  --warn-border: #514f44;
+  --warn-bg: #22282b;
+  --danger-text: #f78fe0;
+  --danger-border: #52395b;
+  --danger-bg: #222034;
+  --danger-hover: #352a43;
+}
+
+/* Pac-Man: black and arcade yellow; warnings turn orange so they differ from the accent. */
+html[data-theme="pacman"] {
+  --text: #ebe8d9;
+  --bg: #05050c;
+  --sidebar-bg: #09090f;
+  --panel: #0e0e14;
+  --surface: #121117;
+  --input-bg: #08070e;
+  --border: #262529;
+  --muted: #878580;
+  --label: #767470;
+  --nav-text: #96948d;
+  --nav-active-text: #fff9d9;
+  --nav-active-bg: #2d260a;
+  --accent: #ffd400;
+  --accent-soft: #ffdf40;
+  --accent-soft-hover: #ffe66b;
+  --accent-text: #ffe14c;
+  --on-accent: #030307;
+  --badge-text: #b9b7ad;
+  --dot-neutral: #878580;
+  --secondary-text: #cdcbbe;
+  --secondary-bg: #16161c;
+  --secondary-hover: #202025;
+  --toggle-off: #2d2d30;
+  --knob: #cdcbbe;
+  --tint-bg: #231e0b;
+  --tint-border: #4b3f09;
+  --welcome-end: #0c0c13;
+  --welcome-text: #a5a39b;
+  --scroll: #302f32;
+  --scroll-hover: #504f4f;
+  --footer-text: #646361;
+  --ok-text: #a8dfbd;
+  --ok-border: #394b45;
+  --ok-bg: #191f21;
+  --warn-text: #ffa35c;
+  --warn-border: #553826;
+  --warn-bg: #231816;
+  --danger-text: #f3a2a2;
+  --danger-border: #51373c;
+  --danger-bg: #22181e;
+  --danger-hover: #35242a;
+}
+
+/* Zelda: dark slate and glowing cyan. */
+html[data-theme="zelda"] {
+  --text: #dce9eb;
+  --bg: #070b0d;
+  --sidebar-bg: #0a0f11;
+  --panel: #0f1315;
+  --surface: #131719;
+  --input-bg: #090d0f;
+  --border: #252a2c;
+  --muted: #80888a;
+  --label: #6f7779;
+  --nav-text: #8e9799;
+  --nav-active-text: #e1f9fd;
+  --nav-active-bg: #0f2b31;
+  --accent: #38d6f0;
+  --accent-soft: #6ae0f4;
+  --accent-soft-hover: #8ce7f6;
+  --accent-text: #74e2f4;
+  --on-accent: #040708;
+  --badge-text: #aeb9bb;
+  --dot-neutral: #80888a;
+  --secondary-text: #c1ccce;
+  --secondary-bg: #171c1e;
+  --secondary-hover: #212628;
+  --toggle-off: #2c3234;
+  --knob: #c1ccce;
+  --tint-bg: #0d2328;
+  --tint-border: #15444d;
+  --welcome-end: #0e1214;
+  --welcome-text: #9ba5a7;
+  --scroll: #2e3436;
+  --scroll-hover: #4d5355;
+  --footer-text: #5f6769;
+  --ok-text: #a8dfbd;
+  --ok-border: #3b4f45;
+  --ok-bg: #1a2422;
+  --warn-text: #f3d49a;
+  --warn-border: #534b3a;
+  --warn-bg: #23231e;
+  --danger-text: #f3a2a2;
+  --danger-border: #533b3d;
+  --danger-bg: #231d1f;
+  --danger-hover: #36292b;
+}
+
+/* Halo: dark olive and visor gold; warnings turn orange so they differ from the accent. */
+html[data-theme="halo"] {
+  --text: #eae5db;
+  --bg: #090b06;
+  --sidebar-bg: #0d0f09;
+  --panel: #12130e;
+  --surface: #151712;
+  --input-bg: #0b0d08;
+  --border: #292a24;
+  --muted: #88867e;
+  --label: #77766e;
+  --nav-text: #97948c;
+  --nav-active-text: #fef2de;
+  --nav-active-bg: #2f240b;
+  --accent: #f5a623;
+  --accent-soft: #f8bc5a;
+  --accent-soft-hover: #f9cb7f;
+  --accent-text: #f8c165;
+  --on-accent: #050704;
+  --badge-text: #b9b6ac;
+  --dot-neutral: #88867e;
+  --secondary-text: #cdc9bf;
+  --secondary-bg: #1a1c16;
+  --secondary-hover: #24251f;
+  --toggle-off: #30312b;
+  --knob: #cdc9bf;
+  --tint-bg: #251e09;
+  --tint-border: #4b360e;
+  --welcome-end: #10120d;
+  --welcome-text: #a6a39a;
+  --scroll: #33332d;
+  --scroll-hover: #52524b;
+  --footer-text: #66655e;
+  --ok-text: #a8dfbd;
+  --ok-border: #3c4f41;
+  --ok-bg: #1c241c;
+  --warn-text: #ffa35c;
+  --warn-border: #583c22;
+  --warn-bg: #271d10;
+  --danger-text: #f3a2a2;
+  --danger-border: #543b38;
+  --danger-bg: #251d19;
+  --danger-hover: #382925;
+}
+
+/* Portal: light test-chamber white with orange (VPN) and blue (Wi-Fi); warnings turn olive so they differ from the accent. */
+html[data-theme="portal"] {
+  --text: #1d2329;
+  --bg: #f2f4f6;
+  --sidebar-bg: #e9ecef;
+  --panel: #ffffff;
+  --surface: #eef1f4;
+  --input-bg: #ffffff;
+  --border: #d9dee4;
+  --muted: #66707c;
+  --label: #76808c;
+  --nav-text: #4f5964;
+  --nav-active-text: #8a3200;
+  --nav-active-bg: #ffe7d6;
+  --accent: #ff7a1a;
+  --accent-soft: #e8650a;
+  --accent-soft-hover: #cc5500;
+  --accent-text: #c24f00;
+  --on-accent: #ffffff;
+  --badge-text: #46505b;
+  --dot-neutral: #97a0ab;
+  --secondary-text: #2b333c;
+  --secondary-bg: #e8ecf0;
+  --secondary-hover: #dde2e8;
+  --toggle-off: #c9d0d8;
+  --knob: #ffffff;
+  --tint-bg: #fff1e6;
+  --tint-border: #ffd3b0;
+  --welcome-end: #eaf3ff;
+  --welcome-text: #55606c;
+  --scroll: #c5ccd4;
+  --scroll-hover: #a7b0bb;
+  --footer-text: #86909b;
+  --ok-text: #1f7a46;
+  --ok-border: #b9e2c8;
+  --ok-bg: #e9f7ef;
+  --warn-text: #7a6400;
+  --warn-border: #eadb9a;
+  --warn-bg: #fbf6dc;
+  --danger-text: #b4232f;
+  --danger-border: #f2c3c7;
+  --danger-bg: #fdecee;
+  --danger-hover: #f9dde0;
 }
 
 * {
@@ -235,6 +809,7 @@ button, a {
   border-right: 1px solid var(--border);
   overflow-y: auto;
   overflow-x: hidden;
+  position: relative;
 }
 
 .brand {
@@ -244,16 +819,297 @@ button, a {
   margin-bottom: 58px;
 }
 
+/* The app icon keeps macOS's margin around its tile (about 10% a side);
+   the negative margin lets the tile itself fill the 39px slot. */
 .brand-icon {
-  width: 39px;
-  height: 39px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: var(--on-accent);
-  background: var(--accent-soft);
-  font-size: 23px;
-  font-weight: 700;
+  width: 48px;
+  height: 48px;
+  margin: -4.5px;
+}
+
+/* The logo is drawn in each theme's colours; Midnight is the img's own src. */
+html[data-theme="daylight"] .brand-icon { content: url("../../../resources/icons/themes/daylight.svg"); }
+html[data-theme="batman"] .brand-icon { content: url("../../../resources/icons/themes/batman.svg"); }
+html[data-theme="naruto"] .brand-icon { content: url("../../../resources/icons/themes/naruto.svg"); }
+html[data-theme="fallout"] .brand-icon { content: url("../../../resources/icons/themes/fallout.svg"); }
+html[data-theme="deadpool"] .brand-icon { content: url("../../../resources/icons/themes/deadpool.svg"); }
+html[data-theme="thor"] .brand-icon { content: url("../../../resources/icons/themes/thor.svg"); }
+html[data-theme="ironman"] .brand-icon { content: url("../../../resources/icons/themes/ironman.svg"); }
+html[data-theme="spiderman"] .brand-icon { content: url("../../../resources/icons/themes/spiderman.svg"); }
+html[data-theme="jjk"] .brand-icon { content: url("../../../resources/icons/themes/jjk.svg"); }
+html[data-theme="evangelion"] .brand-icon { content: url("../../../resources/icons/themes/evangelion.svg"); }
+html[data-theme="demonslayer"] .brand-icon { content: url("../../../resources/icons/themes/demonslayer.svg"); }
+html[data-theme="onepiece"] .brand-icon { content: url("../../../resources/icons/themes/onepiece.svg"); }
+html[data-theme="pacman"] .brand-icon { content: url("../../../resources/icons/themes/pacman.svg"); }
+html[data-theme="portal"] .brand-icon { content: url("../../../resources/icons/themes/portal.svg"); }
+html[data-theme="zelda"] .brand-icon { content: url("../../../resources/icons/themes/zelda.svg"); }
+html[data-theme="halo"] .brand-icon { content: url("../../../resources/icons/themes/halo.svg"); }
+
+/* Theme decorations (theme-art.js): behind the banner and at the foot of the sidebar. */
+.theme-art,
+.sidebar-art {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.theme-art {
+  inset: 0;
+}
+
+.sidebar-art {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 220px;
+}
+
+.theme-art:empty,
+.sidebar-art:empty {
+  display: none;
+}
+
+.welcome-section > :not(.theme-art),
+.sidebar > :not(.sidebar-art) {
+  position: relative;
+  z-index: 1;
+}
+
+.theme-art svg,
+.sidebar-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art-fly { animation: art-fly 15s linear infinite; }
+.art-fall { animation: art-fall 10s linear infinite; }
+.art-fly.f1 { animation-duration: 15s; animation-delay: -3s; }
+.art-fly.f2 { animation-duration: 21s; animation-delay: -11s; }
+.art-fly.f3 { animation-duration: 27s; animation-delay: -6s; }
+.art-fall.f1 { animation-duration: 9s; animation-delay: -2s; }
+.art-fall.f2 { animation-duration: 12s; animation-delay: -7s; }
+.art-fall.f3 { animation-duration: 10s; animation-delay: -5s; }
+.art-fall.f4 { animation-duration: 13s; animation-delay: -10s; }
+
+.art-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-flap 0.35s ease-in-out infinite alternate;
+}
+
+.art-sweep {
+  transform-origin: 560px 170px;
+  animation: art-sweep 9s ease-in-out infinite alternate;
+}
+
+.art-moon-cut {
+  fill: var(--sidebar-bg);
+}
+
+.art-spin {
+  animation: art-spin 40s linear infinite;
+}
+
+.art-vein {
+  fill: none;
+}
+
+html[data-theme="fallout"] .theme-art,
+html[data-theme="fallout"] .sidebar-art {
+  display: block;
+  background: repeating-linear-gradient(to bottom, #3dff6e0d 0 1px, transparent 1px 3px);
+  animation: art-flicker 6s steps(1) infinite;
+}
+
+html[data-theme="fallout"] .sidebar-art {
+  top: 0;
+  height: auto;
+}
+
+.art-scanbar {
+  animation: art-scanbar 6s linear infinite;
+}
+
+.art-cursor {
+  animation: art-blink 1.1s steps(1) infinite;
+}
+
+.art-slash {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: art-slash 4.5s ease-out infinite;
+}
+
+.art-slash.s2 { animation-delay: -1.5s; }
+.art-slash.s3 { animation-delay: -3s; }
+
+.art-bolt { animation: art-bolt 5s linear infinite; }
+.art-bolt.b2 { animation-duration: 7s; animation-delay: -3s; }
+
+.art-drift { animation: art-drift 14s ease-in-out infinite alternate; }
+.art-drift.d2 { animation-duration: 19s; animation-delay: -7s; }
+
+.art-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-pulse 2.4s ease-in-out infinite alternate;
+}
+
+.art-spin.rev { animation-direction: reverse; }
+.art-spin.fast { animation-duration: 12s; }
+
+.art-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-ripple 4.5s ease-out infinite;
+}
+
+.art-ripple.r2 { animation-delay: -1.5s; }
+.art-ripple.r3 { animation-delay: -3s; }
+
+.art-glow { animation: art-glow 3s ease-in-out infinite; }
+.art-glow.g1 { animation-delay: -3s; }
+.art-glow.g2 { animation-delay: -2.5s; }
+.art-glow.g3 { animation-delay: -2s; }
+.art-glow.g4 { animation-delay: -1.5s; }
+.art-glow.g5 { animation-delay: -1s; }
+.art-glow.g6 { animation-delay: -0.5s; }
+
+.art-stripes { animation: art-stripes 1.6s linear infinite; }
+
+.art-wave { animation: art-wave 9s linear infinite; }
+.art-wave.w2 { animation-duration: 14s; }
+
+.art-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: art-bob 3.2s ease-in-out infinite alternate;
+}
+
+.art-rise { animation: art-rise 8s linear infinite; }
+.art-rise.f1 { animation-duration: 7s; animation-delay: -1s; }
+.art-rise.f2 { animation-duration: 9s; animation-delay: -5s; }
+.art-rise.f3 { animation-duration: 8s; animation-delay: -3s; }
+.art-rise.f4 { animation-duration: 10s; animation-delay: -8s; }
+
+.art-shimmer { animation: art-shimmer 7s linear infinite; }
+
+@keyframes art-fly {
+  from { transform: translate(-40px, 0); }
+  25% { transform: translate(180px, -8px); }
+  50% { transform: translate(400px, 6px); }
+  75% { transform: translate(620px, -6px); }
+  to { transform: translate(840px, 0); }
+}
+
+@keyframes art-flap {
+  to { transform: scaleY(0.35); }
+}
+
+@keyframes art-sweep {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(28deg); }
+}
+
+@keyframes art-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes art-fall {
+  from { transform: translate(0, -20px) rotate(0deg); opacity: 0; }
+  10%, 85% { opacity: 1; }
+  to { transform: translate(-90px, 200px) rotate(300deg); opacity: 0; }
+}
+
+@keyframes art-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 0.7; }
+  94% { opacity: 1; }
+  96% { opacity: 0.85; }
+}
+
+@keyframes art-scanbar {
+  to { transform: translateY(220px); }
+}
+
+@keyframes art-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes art-slash {
+  0% { transform: scaleX(0); opacity: 0; }
+  4% { opacity: 1; }
+  10% { transform: scaleX(1); opacity: 1; }
+  35%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes art-bolt {
+  0%, 100% { opacity: 0; }
+  2%, 6% { opacity: 1; }
+  4% { opacity: 0.2; }
+  14% { opacity: 0; }
+}
+
+@keyframes art-drift {
+  from { transform: translateX(-40px); }
+  to { transform: translateX(40px); }
+}
+
+@keyframes art-pulse {
+  from { transform: scale(0.86); opacity: 0.6; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes art-ripple {
+  from { transform: scale(0.15); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+
+@keyframes art-glow {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+@keyframes art-stripes {
+  to { transform: translateX(-28px); }
+}
+
+@keyframes art-wave {
+  to { transform: translateX(-200px); }
+}
+
+@keyframes art-bob {
+  from { transform: translateY(-3px) rotate(-3deg); }
+  to { transform: translateY(3px) rotate(3deg); }
+}
+
+@keyframes art-rise {
+  from { transform: translateY(0); opacity: 0; }
+  15%, 70% { opacity: 1; }
+  to { transform: translateY(-180px); opacity: 0; }
+}
+
+@keyframes art-shimmer {
+  from { transform: translateX(-200px); }
+  to { transform: translateX(1000px); }
+}
+
+/* Still while the window is hidden, and never for "Reduce motion". */
+.art-paused .theme-art,
+.art-paused .theme-art *,
+.art-paused .sidebar-art,
+.art-paused .sidebar-art * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-art,
+  .theme-art *,
+  .sidebar-art,
+  .sidebar-art * {
+    animation: none !important;
+  }
 }
 
 .brand h2 {
@@ -372,7 +1228,14 @@ nav {
   align-items: center;
   justify-content: space-between;
   padding: 38px 0 34px;
+  /* Line appears only when the page has scrolled under the title */
+  border-bottom: 1px solid transparent;
   background: var(--bg);
+  transition: border-color 0.15s;
+}
+
+.topbar.scrolled {
+  border-bottom-color: var(--border);
 }
 
 .topbar h1 {
@@ -419,17 +1282,16 @@ nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 185px;
   overflow: hidden;
-  padding: 32px 36px;
+  padding: 24px 32px;
   border: 1px solid var(--tint-border);
   border-radius: 15px;
   background: linear-gradient(115deg, var(--tint-bg), var(--welcome-end) 70%);
 }
 
 .welcome-section h2 {
-  margin: 14px 0 9px;
-  font-size: 27px;
+  margin: 10px 0 6px;
+  font-size: 24px;
   letter-spacing: -1px;
 }
 
@@ -446,11 +1308,92 @@ nav {
 }
 
 .welcome-symbol {
-  margin-right: 35px;
-  color: var(--accent-text);
-  font-size: 105px;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  margin-right: 30px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
   opacity: 0.7;
-  transform: rotate(-20deg);
+}
+
+.vpn-traffic {
+  flex-shrink: 0;
+  width: 240px;
+  margin-left: 24px;
+}
+
+.vpn-traffic[hidden],
+.welcome-symbol[hidden] {
+  display: none;
+}
+
+.traffic-graph {
+  position: relative;
+  height: 64px;
+  margin-top: 16px; /* room for the peak label above the top line */
+}
+
+.traffic-graph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.traffic-peak {
+  position: absolute;
+  top: -15px;
+  right: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.traffic-grid,
+.traffic-base {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.traffic-grid {
+  stroke-dasharray: 3 4;
+}
+
+.traffic-down,
+.traffic-up {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.traffic-down,
+.traffic-down-rate {
+  stroke: var(--ok-text);
+  color: var(--ok-text);
+}
+
+.traffic-up,
+.traffic-up-rate {
+  stroke: var(--warn-text);
+  color: var(--warn-text);
+}
+
+.traffic-rates {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-symbol circle {
+  fill: var(--accent-text);
+  stroke: none;
 }
 
 .section-heading {
@@ -1291,9 +2234,22 @@ nav {
   color: var(--danger-text);
 }
 
+.theme-groups h4 {
+  margin: 18px 0 8px;
+  color: var(--label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.theme-groups h4:first-child {
+  margin-top: 0;
+}
+
 .theme-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 10px;
 }
 
@@ -1324,20 +2280,23 @@ nav {
   outline-offset: 2px;
 }
 
-/* Fixed colours on purpose: each swatch previews its theme. */
-.theme-swatch {
-  width: 100%;
-  height: 34px;
-  border: 1px solid #0000001f;
-  border-radius: 7px;
+/* Each option shows its theme's own logo (which keeps macOS's ~10% margin). */
+.theme-logo {
+  width: 52px;
+  height: 52px;
+  margin: -5px;
 }
 
-.swatch-midnight { background: linear-gradient(135deg, #0b0d12 55%, #a78bfa 55%); }
-.swatch-daylight { background: linear-gradient(135deg, #f3f4f7 55%, #7c5cdb 55%); }
-.swatch-ocean { background: linear-gradient(135deg, #08111a 55%, #38bdf8 55%); }
-.swatch-forest { background: linear-gradient(135deg, #0a110d 55%, #4ade80 55%); }
-.swatch-graphite { background: linear-gradient(135deg, #111113 55%, #d4d4d8 55%); }
-.swatch-system { background: linear-gradient(90deg, #f3f4f7 50%, #0b0d12 50%); }
+/* Fixed colours on purpose: half Daylight, half Midnight. */
+.swatch-system {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border: 1px solid #0000001f;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f3f4f7 50%, #0b0d12 50%);
+}
 
 .sidebar::-webkit-scrollbar,
 .main-content::-webkit-scrollbar {

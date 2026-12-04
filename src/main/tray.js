@@ -17,7 +17,7 @@ let tray = null;
 
 /**
  * Shield, Wi-Fi, globe and the lines joining them, all in one colour: green while
- * the VPN is connected, red otherwise, amber while automation is paused. Not a
+ * the VPN is connected, amber while automation is paused with the VPN off, red otherwise. Not a
  * template image, so the light or dark version is picked to match the menu bar.
  */
 function icon(state) {
@@ -74,7 +74,14 @@ function createTray({ controller, vpnMonitor, wifiMonitor, automation, exclusion
       ]
       : [];
 
-    tray.setImage(icon(auto.enabled && auto.paused ? 'paused' : vpn === 'connected' ? 'on' : 'off'));
+    // Connected always shows green; amber only when paused with the VPN off.
+    let iconState = 'off';
+    if (vpn === 'connected') {
+      iconState = 'on';
+    } else if (auto.enabled && auto.paused) {
+      iconState = 'paused';
+    }
+    tray.setImage(icon(iconState));
     tray.setToolTip(`OpenVPN Autopilot: ${VPN_LABELS[vpn] || 'VPN status unknown'}`);
 
     tray.setContextMenu(Menu.buildFromTemplate([

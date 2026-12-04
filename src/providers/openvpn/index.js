@@ -14,6 +14,12 @@ const PROFILE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 //  - disconnect-confirmation: an "are you sure?" prompt blocks automatic disconnects.
 const MANAGED_SETTINGS = ['connect-on-launch', 'disconnect-confirmation'];
 
+// OpenVPN Connect's installer puts the app in /Applications/OpenVPN Connect/ and
+// adds a /Applications/OpenVPN Connect.app shortcut to it. The shortcut can go
+// missing (e.g. after restoring the app from the Trash), so the real location is
+// checked too.
+const INSTALLED_PATH = '/Applications/OpenVPN Connect/OpenVPN Connect.app/Contents/MacOS/OpenVPN Connect';
+
 /**
  * Drives OpenVPN Connect through its command-line interface.
  */
@@ -21,19 +27,26 @@ class OpenVPNProvider extends VPNProvider {
   constructor(options = {}) {
     super();
     this.executablePath = options.executablePath || config.openvpn.executablePath;
+    this.candidatePaths = [...new Set([this.executablePath, INSTALLED_PATH])];
   }
 
   get name() {
     return 'OpenVPN Connect';
   }
 
+  /** Whether OpenVPN Connect is installed; commands then use the path that was found. */
   async isAvailable() {
-    try {
-      await fs.promises.access(this.executablePath, fs.constants.X_OK);
-      return true;
-    } catch {
-      return false;
+    for (const candidate of this.candidatePaths) {
+      try {
+        await fs.promises.access(candidate, fs.constants.X_OK);
+        this.executablePath = candidate;
+        return true;
+      } catch {
+        // Try the next location.
+      }
     }
+
+    return false;
   }
 
   async ensureAvailable() {

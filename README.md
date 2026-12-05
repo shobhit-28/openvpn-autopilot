@@ -9,6 +9,11 @@
   A macOS menu bar app that drives <a href="https://openvpn.net/client/">OpenVPN Connect</a> for you.
 </p>
 
+<p align="center">
+  <a href="https://shobhit-28.github.io/openvpn-autopilot/"><strong>Website</strong></a> ·
+  <a href="https://github.com/shobhit-28/openvpn-autopilot/releases/latest"><strong>Download</strong></a>
+</p>
+
 ---
 
 ## What it does
@@ -42,11 +47,22 @@ The animations pause while the window is hidden and turn off when macOS **Reduce
 
 ## Install
 
+Download the build for your Mac from the [latest release](https://github.com/shobhit-28/openvpn-autopilot/releases/latest), or use the button on the [website](https://shobhit-28.github.io/openvpn-autopilot/), which picks it for you:
+
+| Your Mac | File |
+|---|---|
+| Apple Silicon (M1 and newer) | `OpenVPN-Autopilot-arm64.dmg` |
+| Intel | `OpenVPN-Autopilot-x64.dmg` |
+
+To check, open  → **About This Mac**: it shows *Chip: Apple M…* on Apple Silicon and *Processor: … Intel* on Intel.
+
 1. Open the `.dmg` and drag **OpenVPN Autopilot** into **Applications**.
 2. Open it. macOS says it can't verify the developer, so click **Done**.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to OpenVPN Autopilot. Confirm with your password or Touch ID.
 
 You only do this once. The prompt appears because the app is not signed with a paid Apple developer certificate. No Terminal commands are needed.
+
+**Updating:** quit Autopilot from its menu, then install the new version the same way, replacing the old one. Your networks and settings are kept.
 
 ## Getting started
 
@@ -61,6 +77,7 @@ You only do this once. The prompt appears because the app is not signed with a p
 - **Excluded sites only work while Autopilot is running.** After you quit, they go through the VPN again. Browser tabs that were already open can take up to a minute to follow.
 - **Never exclude sites you need the VPN for,** such as your company's git server or internal tools. They would stop working.
 - **Excluded traffic is not hidden.** The Wi-Fi network can see which excluded sites you visit, just as it could without a VPN.
+- **Closing the window doesn't quit Autopilot.** It keeps working from the menu bar and frees the window's memory until you open it again. Use **Quit Autopilot** in the menu to stop it.
 - **Only one copy runs at a time.** Opening it again brings the running window to the front.
 
 ## How excluded sites work

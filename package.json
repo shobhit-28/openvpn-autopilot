@@ -50,6 +50,9 @@
       "icon": "resources/icons/icon.icns",
       "identity": "-",
       "hardenedRuntime": false
+    },
+    "dmg": {
+      "artifactName": "OpenVPN-Autopilot.dmg"
     }
   },
   "devDependencies": {

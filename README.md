@@ -87,7 +87,7 @@ Built with Electron and plain JavaScript, with no frameworks.
 npm install        # also downloads Electron
 npm start          # run the app with live reload
 npm test           # unit tests (node:test)
-npm run dist:mac   # build dist/OpenVPN Autopilot-<version>-universal.dmg
+npm run dist:mac   # build dist/OpenVPN-Autopilot.dmg
 ```
 
 - The development copy keeps its data in `~/Library/Application Support/openvpn-autopilot-dev`, separate from the installed app.

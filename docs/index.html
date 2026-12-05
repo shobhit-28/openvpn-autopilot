@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVPN Autopilot: your VPN, on when you need it</title>
+  <meta name="description" content="A free macOS menu bar app that turns OpenVPN Connect on and off by Wi-Fi network, and lets chosen sites skip the VPN.">
+  <meta property="og:title" content="OpenVPN Autopilot">
+  <meta property="og:description" content="Your VPN, on when you need it and off when you don't. A free macOS menu bar app for OpenVPN Connect.">
+  <meta property="og:image" content="assets/screens/midnight-dashboard.jpg">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="icon" href="assets/themes/midnight.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">
+      <img src="assets/themes/midnight.svg" alt="" width="32" height="32">
+      <span>OpenVPN Autopilot</span>
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#themes">Themes</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-github" href="https://github.com/shobhit-28/openvpn-autopilot">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <img class="hero-logo" src="assets/themes/midnight.svg" alt="OpenVPN Autopilot logo" width="112" height="112">
+      <h1>Your VPN, on when you need it<br><span>and off when you don't.</span></h1>
+      <p class="lead">
+        A free macOS menu bar app that drives OpenVPN Connect for you. It connects on the networks you choose,
+        disconnects everywhere else, and lets the sites you pick skip the VPN.
+      </p>
+      <div class="cta">
+        <a class="button primary" href="https://github.com/shobhit-28/openvpn-autopilot/releases/latest/download/OpenVPN-Autopilot.dmg">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          Download for macOS
+        </a>
+        <a class="button secondary" href="https://github.com/shobhit-28/openvpn-autopilot">View on GitHub</a>
+      </div>
+      <p class="fine">Free and open source · Apple Silicon and Intel · Needs <a href="https://openvpn.net/client/">OpenVPN Connect</a></p>
+
+      <figure class="window hero-shot">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/screens/midnight-dashboard.jpg" alt="The Autopilot dashboard showing the VPN on at the office, with a live traffic graph" width="1600" height="1014">
+      </figure>
+    </section>
+
+    <section id="features" class="section">
+      <h2>Set it up once, then forget about it</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2"/></svg>
+          </div>
+          <h3>Wi-Fi rules</h3>
+          <p>Choose the networks that need the VPN, such as the office. Join one and the VPN connects. Join any other network and it disconnects.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11m0 0-3-3m3 3-3 3M20 17H9m0 0 3-3m-3 3 3 3"/></svg>
+          </div>
+          <h3>Excluded sites</h3>
+          <p>Let streaming services and slow sites use your normal connection while everything else stays on the VPN. Netflix, Prime Video, JioHotstar, Spotify and Reddit are ready to switch on.</p>
+        </article>
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>
+          </div>
+          <h3>Stays out of your way</h3>
+          <p>Connect or disconnect yourself and Autopilot steps back until you change networks or click Resume. It lives in the menu bar, so the window can stay closed.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section split">
+      <div class="split-text">
+        <p class="eyebrow">Menu bar</p>
+        <h2>The state at a glance</h2>
+        <p>One icon in the menu bar tells you what's going on. Click it to connect, disconnect, pause automation or turn on Open at login.</p>
+        <ul class="states">
+          <li><img src="assets/tray/tray-on-dark@2x.png" alt="" width="18" height="18"><strong>Green</strong> VPN connected</li>
+          <li><img src="assets/tray/tray-paused-dark@2x.png" alt="" width="18" height="18"><strong>Amber</strong> Automation paused, VPN off</li>
+          <li><img src="assets/tray/tray-off-dark@2x.png" alt="" width="18" height="18"><strong>Red</strong> VPN off</li>
+        </ul>
+      </div>
+      <div class="menubar-demo" aria-hidden="true">
+        <div class="menubar">
+          <span class="menubar-left"></span>
+          <span class="menubar-icons">
+            <img id="demo-icon" src="assets/tray/tray-on-dark@2x.png" alt="" width="18" height="18">
+            <b>Fri 9:41</b>
+          </span>
+        </div>
+        <div class="menu">
+          <div class="menu-item muted" id="demo-status">VPN connected · Office</div>
+          <div class="menu-item muted" id="demo-auto">Automation on</div>
+          <div class="menu-item muted">Excluded: Netflix, Prime Video</div>
+          <hr>
+          <div class="menu-item" id="demo-action">Disconnect</div>
+          <div class="menu-item" id="demo-auto-action">Turn off automation</div>
+          <hr>
+          <div class="menu-item">✓ Open at login</div>
+          <div class="menu-item">Open Autopilot…</div>
+          <div class="menu-item">Quit Autopilot</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section split reverse">
+      <div class="split-text">
+        <p class="eyebrow">Split tunnelling</p>
+        <h2>Some sites skip the VPN</h2>
+        <p>Switch on a service or type any website. Subdomains are included. A site shows <em>Active</em> once it really goes around the VPN, so you know it worked.</p>
+        <p>Work systems stay on the VPN. Excluded sites only skip it while Autopilot is running.</p>
+      </div>
+      <figure class="window">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/screens/midnight-exclusions.jpg" alt="The Excluded Sites page with Netflix, Prime Video and JioHotstar switched on" width="1600" height="1014" loading="lazy">
+      </figure>
+    </section>
+
+    <section class="section split">
+      <div class="split-text">
+        <p class="eyebrow">Networks</p>
+        <h2>You name your networks</h2>
+        <p>Autopilot recognises each network by its router, so names like <em>Office</em> and <em>Home</em> are yours to choose. Each network can use the default VPN profile or a specific one.</p>
+      </div>
+      <figure class="window">
+        <div class="window-bar"><i></i><i></i><i></i></div>
+        <img src="assets/screens/midnight-networks.jpg" alt="The Wi-Fi Rules page with Office set to auto-connect" width="1600" height="1014" loading="lazy">
+      </figure>
+    </section>
+
+    <section id="themes" class="section">
+      <h2>Make it yours</h2>
+      <p class="section-lead">Midnight and Daylight, or one of 15 themed looks with their own colours, animated art and matching Dock icon.</p>
+      <div class="theme-viewer">
+        <figure class="window">
+          <div class="window-bar"><i></i><i></i><i></i><span id="theme-name">Midnight</span></div>
+          <img id="theme-shot" src="assets/screens/midnight-dashboard.jpg" alt="Autopilot in the Midnight theme" width="1600" height="1014" loading="lazy">
+        </figure>
+        <div class="theme-groups" id="theme-groups">
+          <div class="theme-group">
+            <h3>Classic</h3>
+            <button type="button" data-theme="midnight" data-shot="midnight-dashboard" style="--a:#a78bfa" aria-pressed="true"><img src="assets/themes/midnight.svg" alt="">Midnight</button>
+            <button type="button" data-theme="daylight" data-shot="daylight-dashboard" style="--a:#7c5cdb"><img src="assets/themes/daylight.svg" alt="">Daylight</button>
+          </div>
+          <div class="theme-group">
+            <h3>Heroes</h3>
+            <button type="button" data-theme="batman" style="--a:#f5c518"><img src="assets/themes/batman.svg" alt="">Batman</button>
+            <button type="button" data-theme="deadpool" style="--a:#e11d2e"><img src="assets/themes/deadpool.svg" alt="">Deadpool</button>
+            <button type="button" data-theme="thor" style="--a:#4f94f0"><img src="assets/themes/thor.svg" alt="">Thor</button>
+            <button type="button" data-theme="ironman" style="--a:#f5b301"><img src="assets/themes/ironman.svg" alt="">Iron Man</button>
+            <button type="button" data-theme="spiderman" style="--a:#e23240"><img src="assets/themes/spiderman.svg" alt="">Spider-Man</button>
+          </div>
+          <div class="theme-group">
+            <h3>Anime</h3>
+            <button type="button" data-theme="naruto" style="--a:#ff7a1a"><img src="assets/themes/naruto.svg" alt="">Naruto</button>
+            <button type="button" data-theme="jjk" style="--a:#7cc4ff"><img src="assets/themes/jjk.svg" alt="">Jujutsu Kaisen</button>
+            <button type="button" data-theme="evangelion" style="--a:#9cf03a"><img src="assets/themes/evangelion.svg" alt="">Evangelion</button>
+            <button type="button" data-theme="demonslayer" style="--a:#34d399"><img src="assets/themes/demonslayer.svg" alt="">Demon Slayer</button>
+            <button type="button" data-theme="onepiece" style="--a:#e63946"><img src="assets/themes/onepiece.svg" alt="">One Piece</button>
+          </div>
+          <div class="theme-group">
+            <h3>Games</h3>
+            <button type="button" data-theme="fallout" style="--a:#3dff6e"><img src="assets/themes/fallout.svg" alt="">Fallout</button>
+            <button type="button" data-theme="pacman" style="--a:#ffd400"><img src="assets/themes/pacman.svg" alt="">Pac-Man</button>
+            <button type="button" data-theme="portal" style="--a:#ff7a1a"><img src="assets/themes/portal.svg" alt="">Portal</button>
+            <button type="button" data-theme="zelda" style="--a:#38d6f0"><img src="assets/themes/zelda.svg" alt="">Zelda</button>
+            <button type="button" data-theme="halo" style="--a:#f5a623"><img src="assets/themes/halo.svg" alt="">Halo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <h2>Install in a minute</h2>
+      <p class="section-lead">You need macOS on Apple Silicon or Intel, and <a href="https://openvpn.net/client/">OpenVPN Connect</a> with at least one profile imported.</p>
+      <ol class="steps">
+        <li>
+          <h3>Download and drag</h3>
+          <p><a href="https://github.com/shobhit-28/openvpn-autopilot/releases/latest/download/OpenVPN-Autopilot.dmg">Download the app</a>, open the <code>.dmg</code> and drag <strong>OpenVPN Autopilot</strong> into <strong>Applications</strong>.</p>
+        </li>
+        <li>
+          <h3>Open it once</h3>
+          <p>macOS says it can't verify the developer. Click <strong>Done</strong>. This is expected for apps without a paid Apple certificate.</p>
+        </li>
+        <li>
+          <h3>Click Open Anyway</h3>
+          <p>Go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>. Confirm with your password or Touch ID. You only do this once.</p>
+        </li>
+        <li>
+          <h3>Add your rules</h3>
+          <p>Pick a default VPN profile, name your networks and switch on auto-connect where you need it. Turn on <strong>Open at login</strong> so your rules always apply.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="faq" class="section faq">
+      <h2>Questions</h2>
+      <details>
+        <summary>Why does macOS warn me when I open it?</summary>
+        <p>The app is signed without a paid Apple developer certificate, so macOS asks you to approve it once in Privacy &amp; Security. No Terminal commands are needed. The code is open on GitHub if you want to check what it does.</p>
+      </details>
+      <details>
+        <summary>Why do I have to name my networks?</summary>
+        <p>macOS only shows Wi-Fi names to apps with an Apple certificate. Autopilot recognises each network by its router instead, so you give it a name the first time you join.</p>
+      </details>
+      <details>
+        <summary>Why does setting up excluded sites ask for my password?</summary>
+        <p>Sending sites around the VPN means changing network routes, which needs administrator rights. The one-time setup installs a small helper that can only add and remove routes, write its own DNS settings and flush the DNS cache. You can remove it any time from Settings → Troubleshooting.</p>
+      </details>
+      <details>
+        <summary>Can I exclude my company's internal sites?</summary>
+        <p>Don't. Anything you exclude skips the VPN, so internal tools and git servers that need the VPN would stop working. Excluded traffic is also visible to the Wi-Fi network, just as it would be without a VPN.</p>
+      </details>
+      <details>
+        <summary>Does it work with other VPN apps?</summary>
+        <p>Not yet. Autopilot controls OpenVPN Connect, and you need at least one profile imported there.</p>
+      </details>
+      <details>
+        <summary>How do I update?</summary>
+        <p>Download the latest version from this page and drag it into Applications, replacing the old one. Your networks and settings are kept.</p>
+      </details>
+    </section>
+
+    <section class="final">
+      <img src="assets/themes/midnight.svg" alt="" width="72" height="72">
+      <h2>Let the VPN look after itself</h2>
+      <a class="button primary" href="https://github.com/shobhit-28/openvpn-autopilot/releases/latest/download/OpenVPN-Autopilot.dmg">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+        Download for macOS
+      </a>
+      <p class="fine"><a href="https://github.com/shobhit-28/openvpn-autopilot/releases">All releases</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>OpenVPN Autopilot is free software under the MIT license. It is not made by or affiliated with OpenVPN Inc.</p>
+    <p><a href="https://github.com/shobhit-28/openvpn-autopilot">Source on GitHub</a> · <a href="https://github.com/shobhit-28/openvpn-autopilot/issues">Report a problem</a></p>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

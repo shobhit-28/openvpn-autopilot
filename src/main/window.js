@@ -2,7 +2,6 @@ const { BrowserWindow, app } = require('electron');
 const path = require('path');
 
 let mainWindow;
-let quitting = false;
 
 // The Dock icon follows the app theme; the bundle's own icon is the Midnight one.
 const THEME_ICONS = ['midnight', 'daylight', 'batman', 'deadpool', 'thor', 'ironman', 'spiderman', 'naruto', 'jjk', 'evangelion', 'demonslayer', 'onepiece', 'fallout', 'pacman', 'portal', 'zelda', 'halo'];
@@ -25,12 +24,7 @@ function setDockTheme(theme) {
   }
 }
 
-// Closing the window only hides it: Autopilot keeps working from the menu bar.
-app.on('before-quit', () => {
-  quitting = true;
-});
-
-function createWindow({ show = true } = {}) {
+function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1180,
     height: 780,
@@ -52,26 +46,19 @@ function createWindow({ show = true } = {}) {
   );
 
   mainWindow.once('ready-to-show', () => {
-    if (show) {
-      mainWindow.show();
-    }
+    mainWindow.show();
   });
 
-  mainWindow.on('close', (event) => {
-    if (!quitting) {
-      event.preventDefault();
-      mainWindow.hide();
-    }
-  });
-
-  // No Dock icon while only the menu-bar icon is showing.
-  mainWindow.on('hide', () => app.dock?.hide());
+  // A Dock icon only while the window is open.
   mainWindow.on('show', () => {
     app.dock?.show().then(() => app.dock.setIcon(dockIcon()));
   });
 
+  // Closing destroys the window to free its memory; Autopilot keeps working from
+  // the menu bar, and showWindow() builds a new one when it is opened again.
   mainWindow.on('closed', () => {
     mainWindow = null;
+    app.dock?.hide();
   });
 
   return mainWindow;

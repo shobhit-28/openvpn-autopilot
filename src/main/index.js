@@ -28,12 +28,11 @@ if (!app.isPackaged) {
 app.whenReady().then(() => {
   registerIpcHandlers();
 
-  // Opened at login: stay in the menu bar until the user opens the window.
-  const atLogin = loginItem.openedAtLogin();
-  createWindow({ show: !atLogin });
-
-  if (atLogin) {
+  // Opened at login: stay in the menu bar, with no window, until the user opens one.
+  if (loginItem.openedAtLogin()) {
     app.dock?.hide();
+  } else {
+    createWindow();
   }
 
   app.on('activate', showWindow);

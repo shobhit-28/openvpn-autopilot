@@ -54,3 +54,53 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     demo.autoAction.textContent = state.autoAction;
   }, 2600);
 }
+
+// Download buttons: offer the build for this Mac's chip, with a link to the other one.
+const BUILDS = {
+  arm64: { file: 'OpenVPN-Autopilot-arm64.dmg', label: 'Apple Silicon Macs', other: 'x64', otherLabel: 'Intel Mac?' },
+  x64: { file: 'OpenVPN-Autopilot-x64.dmg', label: 'Intel Macs', other: 'arm64', otherLabel: 'Apple Silicon Mac?' }
+};
+const DOWNLOAD_BASE = 'https://github.com/shobhit-28/openvpn-autopilot/releases/latest/download/';
+
+/** 'arm64', 'x64', or null when the browser doesn't say. */
+async function detectArch() {
+  // Chrome, Edge, Brave and Arc report the architecture directly.
+  try {
+    const { architecture } = await navigator.userAgentData.getHighEntropyValues(['architecture']);
+    if (architecture === 'arm') {
+      return 'arm64';
+    }
+    if (architecture === 'x86') {
+      return 'x64';
+    }
+  } catch { /* Not supported: Safari and Firefox. */ }
+
+  // Otherwise the graphics chip gives it away, when the browser shows its name.
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    if (/Apple M\d/.test(renderer)) {
+      return 'arm64';
+    }
+    if (/Intel|AMD|Radeon|NVIDIA/i.test(renderer)) {
+      return 'x64';
+    }
+  } catch { /* No WebGL. */ }
+
+  return null;
+}
+
+function offerBuild(arch) {
+  const build = BUILDS[arch];
+  document.querySelectorAll('a.download').forEach((link) => { link.href = DOWNLOAD_BASE + build.file; });
+  document.querySelectorAll('.arch-note').forEach((note) => {
+    note.firstChild.textContent = `For ${build.label} · `;
+    const other = note.querySelector('.other-arch');
+    other.href = DOWNLOAD_BASE + BUILDS[build.other].file;
+    other.textContent = build.otherLabel;
+  });
+}
+
+// Most Macs today are Apple Silicon, so that stays the default when the browser can't tell.
+detectArch().then((arch) => offerBuild(arch || 'arm64'));

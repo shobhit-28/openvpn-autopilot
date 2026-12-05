@@ -122,6 +122,7 @@ code {
 .cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 
 .fine { margin-top: 16px; font-size: 14px; color: var(--muted); }
+.arch-note + .fine { margin-top: 4px; }
 
 /* Window frame around screenshots */
 .window {

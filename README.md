@@ -87,11 +87,11 @@ Built with Electron and plain JavaScript, with no frameworks.
 npm install        # also downloads Electron
 npm start          # run the app with live reload
 npm test           # unit tests (node:test)
-npm run dist:mac   # build dist/OpenVPN-Autopilot.dmg
+npm run dist:mac   # build dist/OpenVPN-Autopilot-arm64.dmg and -x64.dmg
 ```
 
 - The development copy keeps its data in `~/Library/Application Support/openvpn-autopilot-dev`, separate from the installed app.
-- Builds are universal (Apple Silicon and Intel) and signed ad-hoc, so no certificate is needed.
+- Apple Silicon and Intel get separate builds, each about half the size of a universal one. Both are signed ad-hoc, so no certificate is needed.
 - Excluded sites need the system helper in development too.
 
 ### Project layout

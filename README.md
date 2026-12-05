@@ -127,4 +127,4 @@ tests/unit/      unit tests
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 Shobhit Raj
